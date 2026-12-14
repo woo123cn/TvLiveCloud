@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-13T09:14:14Z",
+  "version": "2026-12-14T07:53:58Z",
   "generator": "TvLiveCloud",
   "min_resolution": 720,
   "categories": [
@@ -12,12 +12,12 @@
           "name": "CCTV-1 综合",
           "province": "",
           "logo": "https://i.imgur.com/TpA3cUl.png",
-          "resolution": "1080p",
-          "verified": false,
+          "resolution": "720p",
+          "verified": true,
           "urls": [
+            "http://74.91.26.218:82/live/cctv1hd.m3u8",
             "http://69.30.245.50/live/cctv1.m3u8",
-            "http://198.204.240.250:82/live/cctv1.m3u8",
-            "http://74.91.26.218:82/live/cctv1hd.m3u8"
+            "http://198.204.240.250:82/live/cctv1.m3u8"
           ]
         },
         {
@@ -26,7 +26,7 @@
           "province": "",
           "logo": "https://i.imgur.com/ILamhwU.png",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv2hd.m3u8"
           ]
@@ -37,7 +37,7 @@
           "province": "",
           "logo": "https://i.imgur.com/iFlkIuw.png",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv3hd.m3u8"
           ]
@@ -48,7 +48,7 @@
           "province": "",
           "logo": "",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv4hd.m3u8"
           ]
@@ -62,6 +62,17 @@
           "verified": false,
           "urls": [
             "http://198.204.240.250:82/live/cctv4k.m3u8"
+          ]
+        },
+        {
+          "id": "CCTV4Europe",
+          "name": "CCTV4Europe",
+          "province": "",
+          "logo": "",
+          "resolution": "720p",
+          "verified": true,
+          "urls": [
+            "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/cctv_4/live.livx/playlist.m3u8"
           ]
         },
         {
@@ -80,8 +91,8 @@
           "name": "CCTV-6 电影",
           "province": "",
           "logo": "https://i.imgur.com/rFiaef7.png",
-          "resolution": "1080p",
-          "verified": false,
+          "resolution": "720p",
+          "verified": true,
           "urls": [
             "http://69.30.245.50/live/cctv6.m3u8",
             "http://198.204.240.250:82/live/cctv6.m3u8"
@@ -93,7 +104,7 @@
           "province": "",
           "logo": "https://i.imgur.com/CKcPMQC.png",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv7hd.m3u8"
           ]
@@ -104,7 +115,7 @@
           "province": "",
           "logo": "https://i.imgur.com/GyHaZ8X.png",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv8hd.m3u8"
           ]
@@ -126,7 +137,7 @@
           "province": "",
           "logo": "https://i.imgur.com/sSSO7UD.png",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv10hd.m3u8"
           ]
@@ -137,7 +148,7 @@
           "province": "",
           "logo": "https://i.imgur.com/CjOWx7L.png",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv11hd.m3u8"
           ]
@@ -148,7 +159,7 @@
           "province": "",
           "logo": "https://i.imgur.com/3yTuiOM.png",
           "resolution": "720p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv12hd.m3u8"
           ]
@@ -158,8 +169,8 @@
           "name": "CCTV-13 新闻",
           "province": "",
           "logo": "https://i.imgur.com/6MTar6J.png",
-          "resolution": "1080p",
-          "verified": false,
+          "resolution": "720p",
+          "verified": true,
           "urls": [
             "http://go.bkpcp.top/mg/cctv13",
             "http://74.91.26.218:82/live/cctv13hd.m3u8"
@@ -170,8 +181,8 @@
           "name": "CCTV-14 少儿",
           "province": "",
           "logo": "https://i.imgur.com/c5SXW7i.png",
-          "resolution": "1080p",
-          "verified": false,
+          "resolution": "720p",
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv14hd.m3u8"
           ]
@@ -181,8 +192,8 @@
           "name": "CCTV-15 音乐",
           "province": "",
           "logo": "https://i.imgur.com/CCV0eRG.png",
-          "resolution": "720p",
-          "verified": false,
+          "resolution": "1080p",
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv15hd.m3u8"
           ]
@@ -204,7 +215,7 @@
           "province": "",
           "logo": "https://i.imgur.com/jSQURxS.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv17hd.m3u8"
           ]
@@ -214,7 +225,7 @@
           "name": "CCTV-世界地理",
           "province": "",
           "logo": "https://i.imgur.com/V2ncOXi.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/sjdl.m3u8?auth=testpub"
@@ -225,7 +236,7 @@
           "name": "CCTV-健康",
           "province": "",
           "logo": "https://i.imgur.com/AzpRtCz.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/wsjk.m3u8?auth=testpub"
@@ -236,7 +247,7 @@
           "name": "CCTV-兵器科技",
           "province": "",
           "logo": "https://i.imgur.com/QlF96eS.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/gfjs.m3u8?auth=testpub"
@@ -247,7 +258,7 @@
           "name": "CCTV-台球",
           "province": "",
           "logo": "https://i.imgur.com/WK3keM9.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/ystq.m3u8?auth=testpub"
@@ -258,7 +269,7 @@
           "name": "CCTV-女性时尚",
           "province": "",
           "logo": "https://i.imgur.com/FVbP0aP.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/nxss.m3u8?auth=testpub"
@@ -269,7 +280,7 @@
           "name": "CCTV-怀旧剧场",
           "province": "",
           "logo": "https://i.imgur.com/TVs9PBc.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/hjjc.m3u8?auth=testpub"
@@ -280,7 +291,7 @@
           "name": "CCTV-文化品质",
           "province": "",
           "logo": "https://i.imgur.com/Paig8gG.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/ysjp.m3u8?auth=testpub"
@@ -302,7 +313,7 @@
           "name": "CCTV-风云剧场",
           "province": "",
           "logo": "https://i.imgur.com/rEttkKm.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/fyjc.m3u8?auth=testpub"
@@ -335,7 +346,7 @@
           "name": "CCTV-高尔夫·网球",
           "province": "",
           "logo": "https://i.imgur.com/iqJJTmH.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://38.75.136.137:98/gslb/dsdqpub/gefwq.m3u8?auth=testpub"
@@ -442,8 +453,8 @@
           "name": "北京卫视",
           "province": "北京",
           "logo": "https://i.imgur.com/vsktAez.png",
-          "resolution": "1080p",
-          "verified": false,
+          "resolution": "720p",
+          "verified": true,
           "urls": [
             "http://go.bkpcp.top/mg/bjws",
             "http://14.152.88.77/liveplay-kk.rtxapp.com/live/program/live/bjwshd/4000000/mnf.m3u8"
@@ -458,50 +469,6 @@
           "verified": true,
           "urls": [
             "http://ip1.xiaomidadi.cn:8004/pull/7PXtTuHrH6KsOblC/hls.m3u8"
-          ]
-        },
-        {
-          "id": "JilinRuralChannel",
-          "name": "吉林·农村频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jlxcpd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/index.m3u8"
-          ]
-        },
-        {
-          "id": "JilinCityChannel",
-          "name": "吉林·城市频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jldspd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/index.m3u8"
-          ]
-        },
-        {
-          "id": "JilinLifestyleChannel",
-          "name": "吉林·生活频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jlshpd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/index.m3u8"
-          ]
-        },
-        {
-          "id": "JilinMovieChannel",
-          "name": "吉林·电影频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jlyspd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/index.m3u8"
           ]
         },
         {
@@ -533,7 +500,7 @@
           "name": "安徽卫视",
           "province": "安徽",
           "logo": "https://i.imgur.com/gDn101f.png",
-          "resolution": "720p",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
             "https://restream.pdtvhd.com/memfs/c1cd2ed0-3b2b-4c25-af98-a7fb0b1eb130.m3u8"
@@ -671,7 +638,7 @@
           "verified": true,
           "urls": [
             "http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?authid=0&key=txiptv&playlive=1",
-            "https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8",
+            "http://218.84.35.38:3000/m3u8/live/tctv-2/index.m3u8",
             "http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
@@ -867,8 +834,8 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8",
-            "http://php.jdshipin.com:8880/xztv.php?id=zy"
+            "http://php.jdshipin.com:8880/xztv.php?id=zy",
+            "https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8"
           ]
         },
         {
@@ -912,7 +879,7 @@
           "province": "通化",
           "logo": "https://www.tvchinese.net/uploads/tv/thtv1.jpg",
           "resolution": "1080p",
-          "verified": true,
+          "verified": false,
           "urls": [
             "http://lsfb.avap.jilintv.cn/zqvk7vpj/channel/43ea5771aa44421591f9dfd2b71f1b9b/index.m3u8",
             "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/43ea5771aa44421591f9dfd2b71f1b9b/index.m3u8"
@@ -934,9 +901,9 @@
   ],
   "stats": {
     "source_lists": 2,
-    "cctv_channels": 32,
-    "province_channels": 49,
-    "verified_channels": 44,
-    "total_urls": 106
+    "cctv_channels": 33,
+    "province_channels": 45,
+    "verified_channels": 55,
+    "total_urls": 103
   }
 }
