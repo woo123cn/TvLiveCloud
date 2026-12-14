@@ -1,0 +1,43 @@
+name: 每日验证并更新直播源
+
+# 每天北京时间 08:00（UTC 00:00）自动运行；也可在 Actions 页面手动触发。
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 ffprobe（用于真实清晰度校验）
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 抓取、校验并更新频道列表
+        run: python3 scripts/fetch_sources.py
+
+      - name: 提交变更（仅在数据变化时）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/channels.json
+          if git diff --cached --quiet; then
+            echo "本期频道列表无变化"
+          else
+            git commit -m "chore: 每日更新直播源 $(date -u +%Y-%m-%d)"
+            git push
+            echo "频道列表已更新并推送"
+          fi
