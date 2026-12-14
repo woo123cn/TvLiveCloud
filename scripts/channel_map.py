@@ -1,304 +1,299 @@
-#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-直播源聚合与每日校验脚本
-================================================================
-职责：
-  1. 从多个公开播放列表中抓取直播源（支持任意 M3U 源扩展）；
-  2. 按频道归类为「中央台 / 各省频道」，只保留中国大陆中央/省级频道；
-  3. 用 ffprobe 真实探测每条流的分辨率，仅保留 720P 及以上清晰度的源；
-  4. 验证失效时，下次运行会从源池重新抓取补充（无状态、幂等、可重复运行）；
-  5. 输出结构化 channels.json，供 Android TV 客户端启动时下载。
+频道名称映射与分类模块
+--------------------------------
+把 iptv-org 等公开播放列表里的英文 tvg-id / 频道名，映射成中文频道名，
+并归入「中央台 (cctv)」或「各省频道 (province)」两大类。
 
-运行：
-  python3 fetch_sources.py                 # 使用内置源
-  python3 fetch_sources.py --extra a.m3u   # 追加自定义源
-  python3 fetch_sources.py --min-height 1080   # 提高清晰度门槛
-
-依赖：Python 3.8+ 标准库 + ffprobe（ffmpeg 套件）。无需 pip 依赖。
+设计要点：
+  * 精确映射优先：央视 / 卫视 / 中央数字频道使用人工校对过的中文名。
+  * 规则回退：省级地面频道按「省份前缀 + 类型词」自动翻译。
+  * 白名单思路：只保留中国中央 / 省级频道，过滤境外及宗教频道。
 """
 
-import argparse
-import concurrent.futures
-import json
-import os
 import re
-import subprocess
-import sys
-import urllib.request
-from datetime import datetime, timezone
-
-from channel_map import classify, classify_by_name, channel_key
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-OUT_PATH = os.path.join(ROOT, "data", "channels.json")
 
 # ---------------------------------------------------------------------------
-# 直播源源池。可自由增删；每行是一个 M3U 播放列表地址。
-# 说明：本脚本只聚合「公开可访问」的频道索引，不存储任何视频内容本身。
+# 1) 中央台频道（含 CCTV / CETV 中国教育台 / CHC 中央数字电影）
 # ---------------------------------------------------------------------------
-DEFAULT_SOURCES = [
-    # 国内每日自检源：每条带 response-time，多个备用线路（优先使用）
-    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv_status.m3u8",
-    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province_status.m3u8",
-    # 国际社区源：作为补充，部分源在国内访问不稳定，由 ffprobe 校验后决定去留
-    "https://iptv-org.github.io/iptv/countries/cn.m3u",
-    "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u",
-    # 可在下方追加你自己的 M3U 订阅地址（例如运营商 / 自建源）：
-    # "https://example.com/my_channels.m3u",
-]
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                  "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+CCTV_NAMES = {
+    "CCTV1": "CCTV-1 综合",
+    "CCTV2": "CCTV-2 财经",
+    "CCTV3": "CCTV-3 综艺",
+    "CCTV4K": "CCTV-4K 超高清",
+    "CCTV5Plus": "CCTV-5+ 体育赛事",
+    "CCTV6": "CCTV-6 电影",
+    "CCTV7": "CCTV-7 国防军事",
+    "CCTV8": "CCTV-8 电视剧",
+    "CCTV8K": "CCTV-8K 超高清",
+    "CCTV4Asia": "CCTV-4 亚洲",
+    "CCTV9": "CCTV-9 纪录",
+    "CCTV10": "CCTV-10 科教",
+    "CCTV11": "CCTV-11 戏曲",
+    "CCTV12": "CCTV-12 社会与法",
+    "CCTV13": "CCTV-13 新闻",
+    "CCTV14": "CCTV-14 少儿",
+    "CCTV15": "CCTV-15 音乐",
+    "CCTV16": "CCTV-16 奥林匹克",
+    "CCTV17": "CCTV-17 农业农村",
+    "CCTVPlus1": "CCTV-1 综合",
+    "CCTVPlus2": "CCTV-2 财经",
+    "CCTVBilliards": "CCTV-台球",
+    "CCTVCultureofQuality": "CCTV-文化品质",
+    "CCTVGolfTennis": "CCTV-高尔夫·网球",
+    "CCTVHealth": "CCTV-健康",
+    "CCTVNostalgiaTheater": "CCTV-怀旧剧场",
+    "CCTVStormFootball": "CCTV-风云足球",
+    "CCTVStormMusic": "CCTV-风云音乐",
+    "CCTVStormTheater": "CCTV-风云剧场",
+    "CCTVTheFirstTheater": "CCTV-第一剧场",
+    "CCTVWeaponTechnology": "CCTV-兵器科技",
+    "CCTVWomensFashion": "CCTV-女性时尚",
+    "CCTVWorldGeography": "CCTV-世界地理",
+    "CETV1": "中国教育电视台-1",
+    "CETV2": "中国教育电视台-2",
+    "CETV3": "中国教育电视台-3",
+    "CHCAction": "CHC-动作电影",
+    "CHCHomeTheater": "CHC-家庭影院",
 }
 
-PROBE_TIMEOUT = 15          # 单条流探测超时（秒）
-MAX_WORKERS = 12            # 并发探测线程数
-MAX_URLS_PER_CHANNEL = 3    # 每个频道最多保留的备用源数量
-RES_RE = re.compile(r"(\d{3,4})[x,](\d{3,4})")
+# ---------------------------------------------------------------------------
+# 2) 省级卫视（精确映射）
+# ---------------------------------------------------------------------------
+SATELLITE_NAMES = {
+    "AnhuiTV": "安徽卫视",
+    "BeijingSatelliteTV": "北京卫视",
+    "BingtuanSatelliteTV": "兵团卫视",
+    "DragonTVInternational": "东方卫视",
+    "FujianStraitsTV": "福建海峡卫视",
+    "GuangdongSatelliteTV": "广东卫视",
+    "GuizhouTV": "贵州卫视",
+    "HebeiTV": "河北卫视",
+    "HeilongjiangTV": "黑龙江卫视",
+    "HunanTV": "湖南卫视",
+    "JiangsuSatelliteTV": "江苏卫视",
+    "JiangxiTV": "江西卫视",
+    "LiaoningTV": "辽宁卫视",
+    "NeiMonggolTV": "内蒙古卫视",
+    "NingxiaSatelliteChannel": "宁夏卫视",
+    "QinghaiTV": "青海卫视",
+    "ShandongSatelliteTV": "山东卫视",
+    "ShenzhenSatelliteTV": "深圳卫视",
+    "SichuanSatelliteTV": "四川卫视",
+    "TianjinTV": "天津卫视",
+    "YanbianSatelliteTV": "延边卫视",
+    "YunnanSatelliteTV": "云南卫视",
+    "ZhejiangSatelliteTV": "浙江卫视",
+    "XizangTVChinese": "西藏卫视",
+    "XinjiangTV1": "新疆卫视",
+    "ShandongTV": "山东电视台",
+}
+
+# 省级频道中驼峰自动翻译不理想的，统一在这里人工校正
+PROVINCE_EXACT_NAMES = {
+    "NeiMonggolTV2MongolianCultureChannel": "内蒙古·蒙古语文化频道",
+    "XiamenStarTVChina": "厦门卫视",
+    "SichuanTVWomenandChildrenChannel": "四川·妇女儿童频道",
+    "YichangSanxiaTravelLifeChannel": "宜昌·三峡旅游生活频道",
+    "YichangSanxiaGeneralChannel": "宜昌·三峡综合频道",
+    "ShandongTVQiluChannel": "山东·齐鲁频道",
+    "YanbianCineseComprehensiveChannel": "延边·汉语综合频道",
+    "XizangTVTibetan": "西藏·藏语频道",
+    "ChifengComprehensiveNewsChanel": "赤峰·新闻综合频道",
+}
+
+# ---------------------------------------------------------------------------
+# 3) 省份 / 地区前缀（用于省级地面频道自动翻译，键按长度降序匹配）
+# ---------------------------------------------------------------------------
+PROVINCE_PREFIX = {
+    "Heilongjiang": "黑龙江", "NeiMonggol": "内蒙古", "Guangdong": "广东",
+    "Guangxi": "广西", "Jiangsu": "江苏", "Jiangxi": "江西", "Zhejiang": "浙江",
+    "Shandong": "山东", "Shenzhen": "深圳", "Sichuan": "四川", "Xinjiang": "新疆",
+    "Xizang": "西藏", "Yunnan": "云南", "Anhui": "安徽", "Beijing": "北京",
+    "Bingtuan": "兵团", "Chongqing": "重庆", "Fujian": "福建", "Gansu": "甘肃",
+    "Guizhou": "贵州", "Hainan": "海南", "Hebei": "河北", "Henan": "河南",
+    "Hubei": "湖北", "Hunan": "湖南", "Jilin": "吉林", "Liaoning": "辽宁",
+    "Ningxia": "宁夏", "Qinghai": "青海", "Shanghai": "上海", "Shanxi": "山西",
+    "Tianjin": "天津", "Yanbian": "延边", "QTV": "青岛", "Chuzhou": "滁州",
+    "Lanzhou": "兰州", "Harbin": "哈尔滨", "Nanchang": "南昌", "Xuzhou": "徐州",
+    "Siping": "四平", "Tonghua": "通化", "Xian": "西安", "Yichang": "宜昌",
+    "Jingmen": "荆门", "Dongguan": "东莞", "Guangzhou": "广州", "Xiamen": "厦门",
+    "Chaozhou": "潮州", "Anshun": "安顺", "Baicheng": "白城", "Chifeng": "赤峰",
+    "Hebi": "鹤壁", "Chuxiong": "楚雄", "Liangshan": "凉山", "Jiuquan": "酒泉",
+    "Pingxiang": "萍乡", "Shuozhou": "朔州",
+}
+
+# ---------------------------------------------------------------------------
+# 4) 频道类型词（驼峰拆词后逐词翻译）
+# ---------------------------------------------------------------------------
+TYPE_WORDS = {
+    "SatelliteTV": "卫视", "TV": "电视台", "Satellite": "卫星",
+    "Childrens": "少儿", "Children": "少儿", "Cartoon": "卡通",
+    "Movie": "电影", "Movies": "电影", "News": "新闻", "General": "综合",
+    "Generalist": "综合", "Comprehensive": "综合", "Public": "公共",
+    "Economy": "经济", "Economic": "经济", "Life": "生活", "Lifestyle": "生活",
+    "Educational": "教育", "Education": "教育", "Science": "科技",
+    "Technology": "科技", "Agriculture": "农业", "Agricultural": "农业",
+    "Variety": "综艺", "Sports": "体育", "City": "城市", "Politics": "政法",
+    "Law": "政法", "Women": "女性", "Womens": "女性", "International": "国际",
+    "Channel": "频道", "Travel": "旅游", "Tourism": "旅游", "Health": "健康",
+    "Culture": "文化", "Music": "音乐", "Rural": "农村", "Entertainment": "娱乐",
+    "Minsheng": "民生", "Leisure": "休闲", "Business": "财经", "Documentary": "纪录",
+    "Humanities": "人文", "Straits": "海峡", "Information": "信息",
+    "GeneralNews": "新闻综合", "NewsComprehensive": "新闻综合",
+    "ComprehensiveNews": "新闻综合", "EconomicLife": "经济生活",
+    "PublicAgriculture": "公共农业", "PublicNews": "公共新闻",
+    "SportsLeisure": "体育休闲", "EducationTechnology": "教育科技",
+    "BusinessInformation": "商务信息", "SilkRoad": "丝绸之路",
+    "Film": "电影", "Discovery": "发现", "MiddleSchool": "中学",
+    "TravelLife": "旅游生活", "ComprehensiveChannel": "综合频道",
+}
+
+# ---------------------------------------------------------------------------
+# 5) 明确排除的境外 / 宗教 / 不相关频道（tvg-id 主部分，保留点号后缀）
+# ---------------------------------------------------------------------------
+EXCLUDE = {
+    "ABNChina.us", "AngelTV.in", "AndoTV", "BreadTV", "VoATVChina",
+    "TVBRICSChinese", "HomePlus.ir", "DunhuangTV", "KangbaTV", "HezhengTV",
+    "HighChannelTV", "GoldenEagleCartoon", "YouManCartoonChannel",
+    "FengshangShoppingChannel", "CNDFilmDiscoveryChannel", "DocumentaryHumanitiesChannel",
+}
+
+_CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
-def log(msg):
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
+def _split_camel(base: str):
+    """驼峰拆词：NeiMonggolTV2 -> ['Nei','Monggol','TV','2']"""
+    parts = re.findall(r"[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+", base)
+    return [p for p in parts if p]
+
+
+def _translate_type(base: str) -> str:
+    """把频道名剩余英文部分翻译成中文类型串。"""
+    parts = _split_camel(base)
+    words = []
+    for p in parts:
+        if p in TYPE_WORDS:
+            words.append(TYPE_WORDS[p])
+        elif p.isdigit():
+            words.append(f"{p}套")
+        elif re.fullmatch(r"[A-Za-z]+", p):
+            # 未收录的英文词保留原文，交给人工后续补充映射
+            words.append(p)
+    return "".join(words)
+
+
+def classify(tvg_id: str, display_name: str = ""):
+    """
+    返回一个三元组 (category, cn_name, province)：
+      category: 'cctv' | 'province' | None
+      cn_name : 中文频道名
+      province: 省份中文名（中央台为空串）
+    category 为 None 表示该频道应被过滤掉。
+    """
+    if not tvg_id:
+        return None, "", ""
+
+    raw = tvg_id.split("@")[0].strip()   # 例: CCTV1.cn / QTV1.cn
+    base = raw.split(".")[0].strip()     # 例: CCTV1 / QTV1
+
+    # 明确排除
+    if raw in EXCLUDE or base in EXCLUDE:
+        return None, "", ""
+
+    # 中央台
+    if base in CCTV_NAMES:
+        return "cctv", CCTV_NAMES[base], ""
+    if base.startswith("CCTV") or base.startswith("CETV") or base.startswith("CHC"):
+        return "cctv", CCTV_NAMES.get(base, re.sub(r"[A-Z]+", lambda m: m.group(0), base)), ""
+
+    # 省级频道（精确：卫视 + 人工校正）
+    if base in SATELLITE_NAMES:
+        name = SATELLITE_NAMES[base]
+        province = name.replace("卫视", "").replace("电视台", "")
+        return "province", name, province
+    if base in PROVINCE_EXACT_NAMES:
+        name = PROVINCE_EXACT_NAMES[base]
+        province = name.split("·")[0].replace("卫视", "")
+        return "province", name, province
+
+    # 省级地面频道：最长省份前缀匹配
+    for prefix in sorted(PROVINCE_PREFIX, key=len, reverse=True):
+        if base.startswith(prefix):
+            province = PROVINCE_PREFIX[prefix]
+            rest = base[len(prefix):]
+            cn_type = _translate_type(rest)
+            if not cn_type:
+                cn_type = "综合频道"
+            return "province", f"{province}·{cn_type}", province
+
+    return None, "", ""
+
+
+def channel_key(tvg_id: str) -> str:
+    """生成稳定的频道标识（用于客户端记忆上次频道）。"""
+    return tvg_id.split("@")[0].split(".")[0].strip()
 
 
 # ---------------------------------------------------------------------------
-# 抓取 & 解析
+# 6) 无 tvg-id 源（如 best-fan/iptv-sources）的名称识别
 # ---------------------------------------------------------------------------
-def fetch_m3u(url):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=40) as resp:
-        data = resp.read().decode("utf-8", errors="ignore")
-    if "#EXTM3U" not in data:
-        raise ValueError("不是合法的 M3U 内容")
-    return data
+_NAME_TO_SATELLITE_KEY = {v: k for k, v in SATELLITE_NAMES.items()}
 
 
-def parse_m3u(text):
-    """返回 [{name, tvg_id, tvg_name, logo, group, response_ms, url}, ...]"""
-    items = []
-    cur = None
-    for line in text.splitlines():
-        line = line.strip()
-        if line.startswith("#EXTINF"):
-            tvg_id = (re.search(r'tvg-id="([^"]*)"', line) or [None, ""])[1]
-            tvg_name = (re.search(r'tvg-name="([^"]*)"', line) or [None, ""])[1]
-            logo = (re.search(r'tvg-logo="([^"]*)"', line) or [None, ""])[1]
-            group = (re.search(r'group-title="([^"]*)"', line) or [None, ""])[1]
-            rt = re.search(r'response-time="(\d+)ms"', line)
-            response_ms = int(rt.group(1)) if rt else 99999
-            name = line.rsplit(",", 1)[-1].strip() if "," in line else ""
-            cur = {"name": name, "tvg_id": tvg_id, "tvg_name": tvg_name,
-                   "logo": logo, "group": group, "response_ms": response_ms}
-        elif cur and line and not line.startswith("#"):
-            item = dict(cur)
-            item["url"] = line
-            items.append(item)
-            cur = None
-    return items
+def _clean_display_name(name: str) -> str:
+    """去掉 [S]/[F]、[1080]、(1080p) 等标注，只保留频道名。"""
+    n = (name or "").strip()
+    n = re.sub(r"\[(?:S|F)\]", "", n)
+    n = re.sub(r"\[\d{3,4}\]", "", n)
+    n = re.sub(r"\((?:\d{3,4}[pi]?)\)", "", n)
+    n = re.sub(r"\s+", "", n)
+    return n
 
 
-def nominal_height(name):
-    """读取名义分辨率：支持 (1080p)、[1080]、[1080][S] 等格式。"""
-    m = re.search(r"\((\d{3,4})[pi]\)", name or "")
-    if not m:
-        m = re.search(r"\[(\d{3,4})\]", name or "")
-    return int(m.group(1)) if m else 0
+def classify_by_name(name: str, group: str = ""):
+    """
+    当 M3U 条目没有 tvg-id 时，根据显示名与 group-title 识别。
+    返回 (category, cn_name, province, key)，无法识别时 category=None。
+    """
+    clean = _clean_display_name(name)
+    if not clean:
+        return None, "", "", ""
 
+    # 央视：CCTV1 / CCTV-1 / CCTV-2财经 / CCTV4K / CCTV5+
+    m = re.search(r"CCTV[-\s]*(\d+)\s*(K|\+)?", clean, re.I)
+    if m:
+        num, suffix = m.group(1), (m.group(2) or "").upper()
+        key = f"CCTV{num}" + ("Plus" if suffix == "+" else suffix)
+        cn = CCTV_NAMES.get(key, f"CCTV-{num}{suffix}")
+        return "cctv", cn, "", key
 
-# ---------------------------------------------------------------------------
-# ffprobe 真实分辨率校验
-# ---------------------------------------------------------------------------
-def probe_resolution(url):
-    """返回 (height, width)；探测失败返回 (0, 0)。"""
-    cmd = [
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height", "-of", "csv=p=0",
-        "-rw_timeout", "10000000", "-probesize", "2000000",
-        url,
-    ]
-    try:
-        import subprocess
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
-        m = re.search(r"(\d{3,4}),(\d{3,4})", r.stdout)
-        if m:
-            w, h = int(m.group(1)), int(m.group(2))
-            return h, w
-    except Exception:
-        pass
-    return 0, 0
+    # 中国教育台
+    m = re.search(r"CETV[-\s]*(\d+)", clean, re.I)
+    if m:
+        key = f"CETV{m.group(1)}"
+        return "cctv", CCTV_NAMES.get(key, f"中国教育电视台-{m.group(1)}"), "", key
+    if "中国教育" in clean:
+        return "cctv", clean, "", "CETV"
 
+    # 已知卫视 / 已人工校正的省级频道
+    if clean in _NAME_TO_SATELLITE_KEY:
+        key = _NAME_TO_SATELLITE_KEY[clean]
+        cn = SATELLITE_NAMES[key]
+        province = cn.replace("卫视", "").replace("电视台", "")
+        return "province", cn, province, key
+    for key, cn in PROVINCE_EXACT_NAMES.items():
+        if clean == cn:
+            province = cn.split("·")[0].replace("卫视", "")
+            return "province", cn, province, key
 
-# ---------------------------------------------------------------------------
-# 聚合 + 分类 + 排序
-# ---------------------------------------------------------------------------
-def collect(sources, min_height):
-    by_key = {}
-    seen_urls = set()
-    fetched = 0
-    for src in sources:
-        try:
-            text = fetch_m3u(src)
-            fetched += 1
-            log(f"抓取成功: {src}")
-        except Exception as e:
-            log(f"抓取失败: {src} -> {e}")
-            continue
+    # 名称包含“卫视”
+    if "卫视" in clean:
+        province = clean.replace("卫视", "")
+        return "province", clean, province, "CN_" + clean
 
-        for item in parse_m3u(text):
-            url = item["url"]
-            if not url.startswith(("http://", "https://")):
-                continue
-            if url in seen_urls:
-                continue
-            nom = nominal_height(item["name"]) or nominal_height(item.get("tvg_name", ""))
-            # 名义分辨率低于门槛的直接淘汰（576p/540p/480p 等）
-            if 0 < nom < min_height:
-                continue
+    # 根据分组兜底判断省级频道
+    if "卫视" in (group or "") or "地方" in (group or ""):
+        return "province", clean, "", "CN_" + clean
 
-            if item["tvg_id"]:
-                category, cn_name, province = classify(item["tvg_id"], item["name"])
-                key = channel_key(item["tvg_id"])
-            else:
-                category, cn_name, province, key = classify_by_name(item["name"], item["group"])
-            if not category or not key:
-                continue
-            seen_urls.add(url)
-            ch = by_key.setdefault(key, {
-                "id": key, "name": cn_name, "province": province,
-                "logo": item["logo"], "category": category, "sources": [],
-            })
-            ch["sources"].append({
-                "url": url,
-                "nominal": nom,
-                "response_ms": item.get("response_ms", 99999),
-                "hd": "HD" in item["name"] or "1080" in item["name"] or "2160" in item["name"],
-            })
-
-    log(f"共抓取 {fetched}/{len(sources)} 个源，得到 {len(by_key)} 个候选频道")
-    return by_key
-
-
-def verify(by_key, min_height):
-    """并发探测所有候选源，返回验证统计。"""
-    jobs = []
-    for ch in by_key.values():
-        for s in ch["sources"]:
-            jobs.append((ch, s))
-    log(f"开始 ffprobe 校验 {len(jobs)} 条流（并发 {MAX_WORKERS}）...")
-
-    def work(pair):
-        ch, s = pair
-        h, w = probe_resolution(s["url"])
-        return ch, s, h, w
-
-    ok = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        for ch, s, h, w in ex.map(work, jobs):
-            s["real_height"] = h
-            s["real_width"] = w
-            s["verified"] = h >= min_height
-            if s["verified"]:
-                ok += 1
-    log(f"校验完成：{ok}/{len(jobs)} 条源达到 {min_height}P 及以上")
-    return ok
-
-
-def finalize(by_key, min_height):
-    """为每个频道挑选可用源并组装最终 JSON 结构。"""
-    channels = {"cctv": [], "province": []}
-    total_urls = 0
-    verified_channels = 0
-
-    for ch in by_key.values():
-        srcs = ch["sources"]
-        good = [s for s in srcs if s.get("verified")]
-        fallback = [s for s in srcs if not s.get("verified") and s["nominal"] >= min_height]
-        chosen = (good + fallback)[:MAX_URLS_PER_CHANNEL]
-        if not chosen:
-            continue
-        chosen.sort(key=lambda s: (
-            0 if s.get("verified") else 1,
-            s.get("response_ms", 99999),   # 同等条件下优先响应快的线路
-            0 if s["nominal"] >= min_height else 1,
-            -s["nominal"],
-        ))
-        best = good[0] if good else chosen[0]
-        resolution = f"{best.get('real_height') or best['nominal']}p"
-        channel_obj = {
-            "id": ch["id"],
-            "name": ch["name"],
-            "province": ch["province"],
-            "logo": ch["logo"],
-            "resolution": resolution,
-            "verified": bool(good),
-            "urls": [s["url"] for s in chosen],
-        }
-        channels[ch["category"]].append(channel_obj)
-        total_urls += len(chosen)
-        if good:
-            verified_channels += 1
-
-    def sort_key(c):
-        nums = re.findall(r"\d+", c["id"])
-        n = int(nums[0]) if nums else 999
-        return (0, n, c["name"]) if c["province"] == "" and c["id"].startswith(("CCTV", "CETV", "CHC")) \
-            else (1, c["province"], c["name"])
-
-    channels["cctv"].sort(key=sort_key)
-    channels["province"].sort(key=lambda c: (c["province"], c["name"]))
-
-    doc = {
-        "version": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generator": "TvLiveCloud",
-        "min_resolution": min_height,
-        "categories": [
-            {"id": "cctv", "name": "中央台", "channels": channels["cctv"]},
-            {"id": "province", "name": "各省频道", "channels": channels["province"]},
-        ],
-        "stats": {
-            "source_lists": len(DEFAULT_SOURCES),
-            "cctv_channels": len(channels["cctv"]),
-            "province_channels": len(channels["province"]),
-            "verified_channels": verified_channels,
-            "total_urls": total_urls,
-        },
-    }
-    return doc
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--min-height", type=int, default=720, help="最低清晰度（默认 720）")
-    ap.add_argument("--extra", action="append", default=[], help="追加 M3U 源，可多次指定")
-    ap.add_argument("--out", default=OUT_PATH, help="输出文件路径")
-    args = ap.parse_args()
-
-    sources = DEFAULT_SOURCES + args.extra
-    by_key = collect(sources, args.min_height)
-    if not by_key:
-        log("警告：未获取到任何频道，保留已有 channels.json（若有）")
-        return 0
-    verify(by_key, args.min_height)
-    doc = finalize(by_key, args.min_height)
-
-    # 保护：若通过真实校验的频道过少，判定为源异常，不覆盖已有数据
-    verified_count = doc["stats"]["verified_channels"]
-    if verified_count < 10:
-        log(f"警告：仅 {verified_count} 个频道通过校验，疑似源异常，保留已有数据")
-        return 0
-
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
-    s = doc["stats"]
-    log(f"已写出 {args.out}")
-    log(f"中央台 {s['cctv_channels']} / 各省 {s['province_channels']} 个频道，"
-        f"其中 {s['verified_channels']} 个通过真实校验，共 {s['total_urls']} 条备用源")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    return None, "", "", ""
