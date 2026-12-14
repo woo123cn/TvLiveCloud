@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-14T08:37:52Z",
+  "version": "2026-12-14T09:07:56Z",
   "generator": "TvLiveCloud",
   "min_resolution": 720,
   "categories": [
@@ -214,7 +214,7 @@
           "name": "CCTV-17 农业农村",
           "province": "",
           "logo": "https://i.imgur.com/jSQURxS.png",
-          "resolution": "720p",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
             "http://74.91.26.218:82/live/cctv17hd.m3u8"
@@ -453,7 +453,7 @@
           "name": "北京卫视",
           "province": "北京",
           "logo": "https://i.imgur.com/vsktAez.png",
-          "resolution": "1080p",
+          "resolution": "720p",
           "verified": true,
           "urls": [
             "http://go.bkpcp.top/mg/bjws",
@@ -597,17 +597,6 @@
           ]
         },
         {
-          "id": "YanbianCineseComprehensiveChannel",
-          "name": "延边·汉语综合频道",
-          "province": "延边",
-          "logo": "https://www.tvchinese.net/uploads/tv/ybtv2.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://srs.iybtv.cn/video/YBTV11/index.m3u8"
-          ]
-        },
-        {
           "id": "YanbianSatelliteTV",
           "name": "延边卫视",
           "province": "延边",
@@ -639,7 +628,7 @@
           "urls": [
             "http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?authid=0&key=txiptv&playlive=1",
             "http://218.84.35.38:3000/m3u8/live/tctv-2/index.m3u8",
-            "https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8"
+            "http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
@@ -816,17 +805,6 @@
           ]
         },
         {
-          "id": "JingmenComprehensiveNewsChannel",
-          "name": "荆门·综合新闻频道",
-          "province": "荆门",
-          "logo": "https://www.tvchinese.net/uploads/tv/jmsxwpd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://stream.jmtv.com.cn/xwzh/sd/live.m3u8?_upt=341f4b8e1791883036"
-          ]
-        },
-        {
           "id": "XizangTVTibetan",
           "name": "西藏·藏语频道",
           "province": "西藏",
@@ -902,8 +880,8 @@
   "stats": {
     "source_lists": 2,
     "cctv_channels": 33,
-    "province_channels": 45,
-    "verified_channels": 55,
-    "total_urls": 103
+    "province_channels": 43,
+    "verified_channels": 53,
+    "total_urls": 101
   }
 }
