@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-14T09:07:56Z",
+  "version": "2026-12-14T12:12:56Z",
   "generator": "TvLiveCloud",
   "min_resolution": 720,
   "categories": [
@@ -11,35 +11,52 @@
           "id": "CCTV1",
           "name": "CCTV-1 综合",
           "province": "",
-          "logo": "https://i.imgur.com/TpA3cUl.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV1.png",
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv1hd.m3u8",
-            "http://69.30.245.50/live/cctv1.m3u8",
-            "http://198.204.240.250:82/live/cctv1.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0001_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8",
+            "http://74.91.26.218:82/live/cctv1hd.m3u8"
           ]
         },
         {
           "id": "CCTV2",
           "name": "CCTV-2 财经",
           "province": "",
-          "logo": "https://i.imgur.com/ILamhwU.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV2.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv2hd.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "https://p2.bdstatic.com/rtmp.liveshow.lss-user.baidubce.com/live/stream_bduid_6488563992_8982723413/merged_1707497046297_88536_25144_41936.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8"
           ]
         },
         {
           "id": "CCTV3",
           "name": "CCTV-3 综艺",
           "province": "",
-          "logo": "https://i.imgur.com/iFlkIuw.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV3.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv3hd.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8",
+            "http://153.0.171.163:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0"
+          ]
+        },
+        {
+          "id": "CCTV4",
+          "name": "CCTV-4",
+          "province": "",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV4.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://221.7.175.154:8445/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://173.208.234.146/live/cctv4.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqpub/cctv4k.m3u8?auth=testpub"
           ]
         },
         {
@@ -76,48 +93,68 @@
           ]
         },
         {
+          "id": "CCTV5",
+          "name": "CCTV-5",
+          "province": "",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV5.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://221.7.175.154:8445/tsfile/live/1018_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://221.7.175.154:8445/tsfile/live/0113_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://122.136.195.178:8085/hls/5/index.m3u8"
+          ]
+        },
+        {
           "id": "CCTV5Plus",
           "name": "CCTV-5+ 体育赛事",
           "province": "",
-          "logo": "https://i.imgur.com/OK8mdJV.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV5+.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
-            "https://php.jdshipin.com/TVOD/iptv.php?id=cctv5p"
+            "http://59.39.89.130:60901/tsfile/live/0016_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://38.75.136.137:98/gslb/dsdqbv/cctv5p.m3u8?auth=test20251009",
+            "http://45.192.97.170:8880/play/1837.m3u8"
           ]
         },
         {
           "id": "CCTV6",
           "name": "CCTV-6 电影",
           "province": "",
-          "logo": "https://i.imgur.com/rFiaef7.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV6.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://69.30.245.50/live/cctv6.m3u8",
-            "http://198.204.240.250:82/live/cctv6.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://122.136.195.178:8085/hls/6/index.m3u8",
+            "http://221.7.175.154:8445/tsfile/live/1004_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
           "id": "CCTV7",
           "name": "CCTV-7 国防军事",
           "province": "",
-          "logo": "https://i.imgur.com/CKcPMQC.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV7.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv7hd.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8",
+            "http://122.136.195.178:8085/hls/7/index.m3u8",
+            "http://221.7.175.154:8445/tsfile/live/1005_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
           "id": "CCTV8",
           "name": "CCTV-8 电视剧",
           "province": "",
-          "logo": "https://i.imgur.com/GyHaZ8X.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV8.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv8hd.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0008_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-8-HQ/G_CCTV-8-HQ.m3u8",
+            "http://122.136.195.178:8085/hls/8/index.m3u8"
           ]
         },
         {
@@ -132,24 +169,41 @@
           ]
         },
         {
+          "id": "CCTV9",
+          "name": "CCTV-9 纪录",
+          "province": "",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV9.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://173.208.234.146/live/cctv9.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqpub/cctv9hd.m3u8?auth=testpub"
+          ]
+        },
+        {
           "id": "CCTV10",
           "name": "CCTV-10 科教",
           "province": "",
-          "logo": "https://i.imgur.com/sSSO7UD.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV10.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv10hd.m3u8"
+            "http://8.138.7.223/so/tool/live/20261201111447_00009.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-10-HQ/G_CCTV-10-HQ.m3u8",
+            "http://122.136.195.178:8085/hls/10/index.m3u8"
           ]
         },
         {
           "id": "CCTV11",
           "name": "CCTV-11 戏曲",
           "province": "",
-          "logo": "https://i.imgur.com/CjOWx7L.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV11.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
+            "http://122.136.195.178:8085/hls/11/index.m3u8",
+            "http://104.152.209.49:8181/720p/cctv11.m3u8",
             "http://74.91.26.218:82/live/cctv11hd.m3u8"
           ]
         },
@@ -157,33 +211,38 @@
           "id": "CCTV12",
           "name": "CCTV-12 社会与法",
           "province": "",
-          "logo": "https://i.imgur.com/3yTuiOM.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV12.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv12hd.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://122.136.195.178:8085/hls/12/index.m3u8",
+            "http://221.7.175.154:8445/tsfile/live/1010_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
           "id": "CCTV13",
           "name": "CCTV-13 新闻",
           "province": "",
-          "logo": "https://i.imgur.com/6MTar6J.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV13.png",
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://go.bkpcp.top/mg/cctv13",
-            "http://74.91.26.218:82/live/cctv13hd.m3u8"
+            "https://event.pull.hebtv.com/jishi/cp1.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8",
+            "http://122.136.195.178:8085/hls/13/index.m3u8"
           ]
         },
         {
           "id": "CCTV14",
           "name": "CCTV-14 少儿",
           "province": "",
-          "logo": "https://i.imgur.com/c5SXW7i.png",
+          "logo": "",
           "resolution": "1080p",
           "verified": true,
           "urls": [
+            "https://event.pull.hebtv.com/jishi/cp2.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-14-HQ/G_CCTV-14-HQ.m3u8",
             "http://74.91.26.218:82/live/cctv14hd.m3u8"
           ]
         },
@@ -191,10 +250,12 @@
           "id": "CCTV15",
           "name": "CCTV-15 音乐",
           "province": "",
-          "logo": "https://i.imgur.com/CCV0eRG.png",
+          "logo": "",
           "resolution": "1080p",
           "verified": true,
           "urls": [
+            "http://122.136.195.178:8085/hls/15/index.m3u8",
+            "http://113.90.154.189:9901/tsfile/live/0015_1.m3u8?key=txiptv&playlive=1&authid=0",
             "http://74.91.26.218:82/live/cctv15hd.m3u8"
           ]
         },
@@ -202,21 +263,25 @@
           "id": "CCTV16",
           "name": "CCTV-16 奥林匹克",
           "province": "",
-          "logo": "https://i.imgur.com/ZzV6JQp.png",
-          "resolution": "1080p",
-          "verified": false,
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV16.png",
+          "resolution": "720p",
+          "verified": true,
           "urls": [
-            "http://74.91.26.218:82/live/cctv16hd.m3u8"
+            "http://173.208.234.146/live/cctv16.m3u8",
+            "http://122.136.195.178:8085/hls/16/index.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqbv/cctv16hd.m3u8?auth=test20251009"
           ]
         },
         {
           "id": "CCTV17",
           "name": "CCTV-17 农业农村",
           "province": "",
-          "logo": "https://i.imgur.com/jSQURxS.png",
+          "logo": "",
           "resolution": "1080p",
           "verified": true,
           "urls": [
+            "http://122.136.195.178:8085/hls/17/index.m3u8",
+            "http://221.7.175.154:8445/tsfile/live/1009_1.m3u8?key=txiptv&playlive=1&authid=0",
             "http://74.91.26.218:82/live/cctv17hd.m3u8"
           ]
         },
@@ -381,6 +446,30 @@
       "name": "各省频道",
       "channels": [
         {
+          "id": "CN_三沙卫视",
+          "name": "三沙卫视",
+          "province": "三沙",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/三沙卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://107.150.60.122/live/ssws.m3u8"
+          ]
+        },
+        {
+          "id": "CN_东南卫视",
+          "name": "东南卫视",
+          "province": "东南",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/东南卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8",
+            "http://27.129.145.110:4433/hls/27/index.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqpub/dnwshd.m3u8?auth=testpub"
+          ]
+        },
+        {
           "id": "DongguanComprehensiveNewsChannel",
           "name": "东莞·综合新闻频道",
           "province": "东莞",
@@ -396,11 +485,13 @@
           "id": "YunnanSatelliteTV",
           "name": "云南卫视",
           "province": "云南",
-          "logo": "https://www.tvchinese.net/uploads/tv/yunnantv.jpg",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/云南卫视.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
-            "https://hwapi.yunshicloud.com/8xughf/e0bx15.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0125_18.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_YUNNAN-HQ/G_YUNNAN-HQ.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqbv/ynwshd.m3u8?auth=test20251009"
           ]
         },
         {
@@ -426,6 +517,19 @@
           ]
         },
         {
+          "id": "BingtuanSatelliteTV",
+          "name": "兵团卫视",
+          "province": "兵团",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/兵团卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://107.150.60.122/live/btws.m3u8",
+            "http://221.7.175.154:8445/tsfile/live/0115_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://192.151.150.154/live/btws.m3u8"
+          ]
+        },
+        {
           "id": "NeiMonggolTV2MongolianCultureChannel",
           "name": "内蒙古·蒙古语文化频道",
           "province": "内蒙古",
@@ -440,24 +544,26 @@
           "id": "NeiMonggolTV",
           "name": "内蒙古卫视",
           "province": "内蒙古",
-          "logo": "https://i.imgur.com/WeugJBE.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/内蒙古卫视.png",
           "resolution": "1080p",
           "verified": true,
           "urls": [
             "http://play1-qk.nmtv.cn/live/1769652018126032.m3u8",
-            "https://cdn4.skygo.mn/live/disk1/NeigMGL/HLSv3-FTA/NeigMGL.m3u8"
+            "http://107.150.60.122/live/nmgws.m3u8",
+            "http://198.204.228.26/live/nmgws.m3u8"
           ]
         },
         {
           "id": "BeijingSatelliteTV",
           "name": "北京卫视",
           "province": "北京",
-          "logo": "https://i.imgur.com/vsktAez.png",
-          "resolution": "720p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/北京卫视.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://go.bkpcp.top/mg/bjws",
-            "http://14.152.88.77/liveplay-kk.rtxapp.com/live/program/live/bjwshd/4000000/mnf.m3u8"
+            "http://36.110.54.118:866/hls/14/index.m3u8",
+            "http://222.223.41.27:8888/hls/31/index.m3u8",
+            "http://107.150.60.122/live/bjwshd.m3u8"
           ]
         },
         {
@@ -472,6 +578,19 @@
           ]
         },
         {
+          "id": "CN_吉林卫视",
+          "name": "吉林卫视",
+          "province": "吉林",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/吉林卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0125_19.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JILIN-HQ/G_JILIN-HQ.m3u8",
+            "http://222.89.19.16:808/hls/51/index.m3u8"
+          ]
+        },
+        {
           "id": "SichuanTVWomenandChildrenChannel",
           "name": "四川·妇女儿童频道",
           "province": "四川",
@@ -483,27 +602,55 @@
           ]
         },
         {
+          "id": "SichuanSatelliteTV",
+          "name": "四川卫视",
+          "province": "四川",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/四川卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0125_16.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SICHUAN-HQ/G_SICHUAN-HQ.m3u8",
+            "http://107.150.60.122/live/scwshd.m3u8"
+          ]
+        },
+        {
           "id": "TianjinTV",
           "name": "天津卫视",
           "province": "天津",
-          "logo": "https://i.imgur.com/Bg24eaH.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/天津卫视.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225698/index.m3u8",
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225739/index.m3u8",
-            "http://112.25.48.68/live/program/live/tjwshd/4000000/mnf.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_TIANJIN-HQ/G_TIANJIN-HQ.m3u8",
+            "http://221.7.175.154:8445/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=tjwshd"
+          ]
+        },
+        {
+          "id": "NingxiaSatelliteChannel",
+          "name": "宁夏卫视",
+          "province": "宁夏",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/宁夏卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://120.198.86.186:9901/tsfile/live/1088_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://222.71.55.147:9901/tsfile/live/0112_1.m3u8?key=txiptv&playlive=0&authid=0",
+            "http://222.71.55.147:85/tsfile/live/0112_1.m3u8?key=txiptv&playlive=0&authid=0"
           ]
         },
         {
           "id": "AnhuiTV",
           "name": "安徽卫视",
           "province": "安徽",
-          "logo": "https://i.imgur.com/gDn101f.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/安徽卫视.png",
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "https://restream.pdtvhd.com/memfs/c1cd2ed0-3b2b-4c25-af98-a7fb0b1eb130.m3u8"
+            "http://222.223.41.27:8888/hls/30/index.m3u8",
+            "http://222.89.19.16:808/hls/90/index.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8"
           ]
         },
         {
@@ -565,11 +712,13 @@
           "id": "ShandongSatelliteTV",
           "name": "山东卫视",
           "province": "山东",
-          "logo": "https://www.tvchinese.net/uploads/tv/shandongtv.jpg",
-          "resolution": "720p",
-          "verified": false,
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/山东卫视.png",
+          "resolution": "1080p",
+          "verified": true,
           "urls": [
-            "http://125.210.152.18:9090/live/SDWSHD_H265.m3u8"
+            "http://27.129.145.110:4433/hls/31/index.m3u8",
+            "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=sdwshd",
+            "http://218.13.139.26:9901/tsfile/live/0131_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
@@ -586,6 +735,32 @@
           ]
         },
         {
+          "id": "CN_山西卫视",
+          "name": "山西卫视",
+          "province": "山西",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/山西卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://119.39.9.8:9901/tsfile/live/0118_1.m3u8",
+            "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=sxwshd",
+            "http://192.151.150.154/live/sxwshd.m3u8"
+          ]
+        },
+        {
+          "id": "GuangdongSatelliteTV",
+          "name": "广东卫视",
+          "province": "广东",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/广东卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0125_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://222.90.21.30:9901/hls/22/index.m3u8",
+            "http://45.192.97.170:8880/play/1779.m3u8"
+          ]
+        },
+        {
           "id": "GuangzhouTV",
           "name": "广州·电视台",
           "province": "广州",
@@ -597,13 +772,39 @@
           ]
         },
         {
+          "id": "CN_广西卫视",
+          "name": "广西卫视",
+          "province": "广西",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/广西卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0125_22.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://221.7.175.154:8445/tsfile/live/0113_2.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://110.72.84.47:808/hls/9/index.m3u8"
+          ]
+        },
+        {
+          "id": "YanbianCineseComprehensiveChannel",
+          "name": "延边·汉语综合频道",
+          "province": "延边",
+          "logo": "https://www.tvchinese.net/uploads/tv/ybtv2.jpg",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "https://srs.iybtv.cn/video/YBTV11/index.m3u8"
+          ]
+        },
+        {
           "id": "YanbianSatelliteTV",
           "name": "延边卫视",
           "province": "延边",
-          "logo": "",
-          "resolution": "720p",
-          "verified": false,
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/延边卫视.png",
+          "resolution": "1080p",
+          "verified": true,
           "urls": [
+            "https://srs.iyb983.cn/video/CYS/index.m3u8",
+            "https://srs.iyb983.cn:443/video/CYS/index.m3u8",
             "http://scgctvshow.sctv.com/hdlive/kangba/1.m3u8"
           ]
         },
@@ -628,7 +829,7 @@
           "urls": [
             "http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?authid=0&key=txiptv&playlive=1",
             "http://218.84.35.38:3000/m3u8/live/tctv-2/index.m3u8",
-            "http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0"
+            "https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8"
           ]
         },
         {
@@ -654,6 +855,19 @@
           ]
         },
         {
+          "id": "XinjiangTV1",
+          "name": "新疆卫视",
+          "province": "新疆",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/新疆卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://120.198.86.186:9901/tsfile/live/1090_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://38.75.136.137:98/gslb/dsdqbv/xjws.m3u8?auth=test20251009",
+            "http://107.150.60.122/live/xjws.m3u8"
+          ]
+        },
+        {
           "id": "ChuxiongNewsChannel",
           "name": "楚雄·新闻频道",
           "province": "楚雄",
@@ -668,37 +882,51 @@
           "id": "JiangsuSatelliteTV",
           "name": "江苏卫视",
           "province": "江苏",
-          "logo": "",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/江苏卫视.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
-            "http://39.134.24.166/dbiptv.sn.chinamobile.com/PLTV/88888890/224/3221226200/index.m3u8",
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225702/index.m3u8",
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225743/index.m3u8"
+            "http://218.104.239.114:9901/tsfile/live/0127_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://120.40.39.246:352/newlive/live/hls/31/live.m3u8",
+            "http://107.150.60.122/live/jswshd.m3u8"
           ]
         },
         {
           "id": "JiangxiTV",
           "name": "江西卫视",
           "province": "江西",
-          "logo": "https://i.imgur.com/RrLthH3.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/江西卫视.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225705/index.m3u8",
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225746/index.m3u8",
-            "http://112.25.48.68/live/program/live/jxwshd/4000000/mnf.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0125_10.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://222.223.41.27:8888/hls/38/index.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGXI-HQ/G_JIANGXI-HQ.m3u8"
           ]
         },
         {
           "id": "HebeiTV",
           "name": "河北卫视",
           "province": "河北",
-          "logo": "https://i.imgur.com/Z5Ppzbi.png",
-          "resolution": "2160p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/河北卫视.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
+            "http://222.89.19.16:808/hls/42/index.m3u8",
             "https://event.pull.hebtv.com/live/live101.m3u8"
+          ]
+        },
+        {
+          "id": "CN_河南卫视",
+          "name": "河南卫视",
+          "province": "河南",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/河南卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=985ebb910dd1e9ad9603ffd7670bd155&wsTime=1791183481",
+            "http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub",
+            "http://38.75.136.137:98/gslb/dsdqbv/hawshd.m3u8?auth=test20251009"
           ]
         },
         {
@@ -716,26 +944,51 @@
           "id": "ZhejiangSatelliteTV",
           "name": "浙江卫视",
           "province": "浙江",
-          "logo": "https://i.imgur.com/NFFQNhq.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/浙江卫视.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225703/index.m3u8",
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225744/index.m3u8",
-            "http://112.25.48.68/live/program/live/zjwshd/4000000/mnf.m3u8"
+            "http://222.90.21.30:9901/hls/21/index.m3u8",
+            "http://45.192.97.170:8880/play/1869.m3u8",
+            "http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8"
+          ]
+        },
+        {
+          "id": "CN_海南卫视",
+          "name": "海南卫视",
+          "province": "海南",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/海南卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://110.72.84.47:808/hls/1/index.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HAINAN-HQ/G_HAINAN-HQ.m3u8"
           ]
         },
         {
           "id": "ShenzhenSatelliteTV",
           "name": "深圳卫视",
           "province": "深圳",
-          "logo": "",
-          "resolution": "2160p",
-          "verified": false,
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/深圳卫视.png",
+          "resolution": "1080p",
+          "verified": true,
           "urls": [
-            "https://livepull-tcms.sztv.com.cn/live/sz4Kpgm.m3u8",
-            "http://39.134.24.166/dbiptv.sn.chinamobile.com/PLTV/88888890/224/3221226205/index.m3u8",
-            "http://39.134.39.39/PLTV/88888888/224/3221226199/index.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0125_11.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://173.208.212.130:8181/1080p/szwshd.m3u8",
+            "https://livepull-tcms.sztv.com.cn/live/sz4Kpgm.m3u8"
+          ]
+        },
+        {
+          "id": "CN_湖北卫视",
+          "name": "湖北卫视",
+          "province": "湖北",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/湖北卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HUBEI-HQ/G_HUBEI-HQ.m3u8",
+            "http://222.223.41.27:8888/hls/41/index.m3u8",
+            "http://173.208.212.130:8181/1080p/hbwshd.m3u8"
           ]
         },
         {
@@ -764,11 +1017,13 @@
           "id": "HunanTV",
           "name": "湖南卫视",
           "province": "湖南",
-          "logo": "https://parco-zh.github.io/demo/HNWS.png",
-          "resolution": "2160p",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/湖南卫视.png",
+          "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8"
+            "http://222.223.41.27:8888/hls/27/index.m3u8",
+            "http://222.90.21.30:9901/hls/18/index.m3u8",
+            "http://173.208.212.130:8181/720p/hnws.m3u8"
           ]
         },
         {
@@ -780,6 +1035,19 @@
           "verified": false,
           "urls": [
             "http://live.cztv.cc:85/live/xwpd.m3u8"
+          ]
+        },
+        {
+          "id": "CN_甘肃卫视",
+          "name": "甘肃卫视",
+          "province": "甘肃",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/甘肃卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://107.150.60.122/live/gswshd.m3u8",
+            "http://192.151.150.154/live/gswshd.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqpub/gswshd.m3u8?auth=testpub"
           ]
         },
         {
@@ -805,6 +1073,17 @@
           ]
         },
         {
+          "id": "JingmenComprehensiveNewsChannel",
+          "name": "荆门·综合新闻频道",
+          "province": "荆门",
+          "logo": "https://www.tvchinese.net/uploads/tv/jmsxwpd.jpg",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "https://stream.jmtv.com.cn/xwzh/sd/live.m3u8?_upt=341f4b8e1791883036"
+          ]
+        },
+        {
           "id": "XizangTVTibetan",
           "name": "西藏·藏语频道",
           "province": "西藏",
@@ -820,11 +1099,26 @@
           "id": "XizangTVChinese",
           "name": "西藏卫视",
           "province": "西藏",
-          "logo": "https://i.imgur.com/V0v3ST5.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/西藏卫视.png",
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "https://pili-live-hls-zdzz-tv.zzxwcm.cn/zdzz-tv/nqzh.m3u8"
+            "http://59.39.89.130:60901/tsfile/live/0125_3.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://221.7.175.154:8445/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://38.75.136.137:98/gslb/dsdqpub/xzws.m3u8?auth=testpub"
+          ]
+        },
+        {
+          "id": "GuizhouTV",
+          "name": "贵州卫视",
+          "province": "贵州",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/贵州卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0125_15.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://222.223.41.27:8888/hls/39/index.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GUIZHOU-HQ/G_GUIZHOU-HQ.m3u8"
           ]
         },
         {
@@ -842,13 +1136,13 @@
           "id": "LiaoningTV",
           "name": "辽宁卫视",
           "province": "辽宁",
-          "logo": "https://i.imgur.com/XRfeNTd.png",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/辽宁卫视.png",
           "resolution": "1080p",
-          "verified": false,
+          "verified": true,
           "urls": [
-            "http://39.134.39.37/PLTV/88888888/224/3221226209/index.m3u8",
-            "http://39.134.115.163:8080/PLTV/88888910/224/3221225735/index.m3u8",
-            "http://39.135.138.59:18890/PLTV/88888910/224/3221225696/index.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_LIAONING-HQ/G_LIAONING-HQ.m3u8",
+            "http://112.123.243.37:50085/tsfile/live/0126_1.m3u8?key=txiptv&playlive=0&authid=0",
+            "http://221.7.175.154:8445/tsfile/live/0121_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
@@ -864,24 +1158,78 @@
           ]
         },
         {
-          "id": "HeilongjiangTV",
-          "name": "黑龙江卫视",
-          "province": "黑龙江",
-          "logo": "https://i.imgur.com/9fj1uba.png",
+          "id": "CN_重庆卫视",
+          "name": "重庆卫视",
+          "province": "重庆",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/重庆卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0125_24.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://222.223.41.27:8888/hls/43/index.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CHONGQING-HQ/G_CHONGQING-HQ.m3u8"
+          ]
+        },
+        {
+          "id": "CN_陕西卫视",
+          "name": "陕西卫视",
+          "province": "陕西",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/陕西卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANXI-HQ/G_SHANXI-HQ.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqpub/snwshd.m3u8?auth=testpub",
+            "http://45.192.97.170:8880/play/1878.m3u8"
+          ]
+        },
+        {
+          "id": "QinghaiTV",
+          "name": "青海卫视",
+          "province": "青海",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/青海卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://107.150.60.122/live/qhws.m3u8",
+            "http://192.151.150.154/live/qhws.m3u8",
+            "http://38.75.136.137:98/gslb/dsdqbv/qhws.m3u8?auth=test20251009"
+          ]
+        },
+        {
+          "id": "CN_黑龙卫视",
+          "name": "黑龙卫视",
+          "province": "黑龙",
+          "logo": "",
           "resolution": "1080p",
           "verified": false,
           "urls": [
-            "http://223.110.245.161/ott.js.chinamobile.com/PLTV/3/224/3221227492/index.m3u8"
+            "http://223.110.243.169/PLTV/3/224/3221227252/index.m3u8",
+            "http://223.110.245.139/PLTV/4/224/3221227492/index.m3u8",
+            "http://223.110.245.170/PLTV/3/224/3221227252/index.m3u8"
+          ]
+        },
+        {
+          "id": "HeilongjiangTV",
+          "name": "黑龙江卫视",
+          "province": "黑龙江",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/黑龙江卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://59.39.89.130:60901/tsfile/live/0125_14.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HEILONGJIANG-HQ/G_HEILONGJIANG-HQ.m3u8",
+            "http://120.40.39.246:352/newlive/live/hls/38/live.m3u8"
           ]
         }
       ]
     }
   ],
   "stats": {
-    "source_lists": 2,
-    "cctv_channels": 33,
-    "province_channels": 43,
-    "verified_channels": 53,
-    "total_urls": 101
+    "source_lists": 4,
+    "cctv_channels": 36,
+    "province_channels": 64,
+    "verified_channels": 88,
+    "total_urls": 209
   }
 }
