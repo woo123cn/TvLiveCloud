@@ -28,7 +28,7 @@ import sys
 import urllib.request
 from datetime import datetime, timezone
 
-from channel_map import classify, channel_key
+from channel_map import classify, classify_by_name, channel_key
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -39,6 +39,10 @@ OUT_PATH = os.path.join(ROOT, "data", "channels.json")
 # 说明：本脚本只聚合「公开可访问」的频道索引，不存储任何视频内容本身。
 # ---------------------------------------------------------------------------
 DEFAULT_SOURCES = [
+    # 国内每日自检源：每条带 response-time，多个备用线路（优先使用）
+    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv_status.m3u8",
+    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province_status.m3u8",
+    # 国际社区源：作为补充，部分源在国内访问不稳定，由 ffprobe 校验后决定去留
     "https://iptv-org.github.io/iptv/countries/cn.m3u",
     "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u",
     # 可在下方追加你自己的 M3U 订阅地址（例如运营商 / 自建源）：
@@ -73,17 +77,21 @@ def fetch_m3u(url):
 
 
 def parse_m3u(text):
-    """返回 [{name, tvg_id, logo, group, url}, ...]"""
+    """返回 [{name, tvg_id, tvg_name, logo, group, response_ms, url}, ...]"""
     items = []
     cur = None
     for line in text.splitlines():
         line = line.strip()
         if line.startswith("#EXTINF"):
             tvg_id = (re.search(r'tvg-id="([^"]*)"', line) or [None, ""])[1]
+            tvg_name = (re.search(r'tvg-name="([^"]*)"', line) or [None, ""])[1]
             logo = (re.search(r'tvg-logo="([^"]*)"', line) or [None, ""])[1]
             group = (re.search(r'group-title="([^"]*)"', line) or [None, ""])[1]
+            rt = re.search(r'response-time="(\d+)ms"', line)
+            response_ms = int(rt.group(1)) if rt else 99999
             name = line.rsplit(",", 1)[-1].strip() if "," in line else ""
-            cur = {"name": name, "tvg_id": tvg_id, "logo": logo, "group": group}
+            cur = {"name": name, "tvg_id": tvg_id, "tvg_name": tvg_name,
+                   "logo": logo, "group": group, "response_ms": response_ms}
         elif cur and line and not line.startswith("#"):
             item = dict(cur)
             item["url"] = line
@@ -93,8 +101,10 @@ def parse_m3u(text):
 
 
 def nominal_height(name):
-    """从频道显示名中读取名义分辨率，例如 'CCTV-1 HD (1080p)' -> 1080"""
-    m = re.search(r"\((\d{3,4})[pi]\)", name)
+    """读取名义分辨率：支持 (1080p)、[1080]、[1080][S] 等格式。"""
+    m = re.search(r"\((\d{3,4})[pi]\)", name or "")
+    if not m:
+        m = re.search(r"\[(\d{3,4})\]", name or "")
     return int(m.group(1)) if m else 0
 
 
@@ -143,15 +153,17 @@ def collect(sources, min_height):
                 continue
             if url in seen_urls:
                 continue
-            nom = nominal_height(item["name"])
+            nom = nominal_height(item["name"]) or nominal_height(item.get("tvg_name", ""))
             # 名义分辨率低于门槛的直接淘汰（576p/540p/480p 等）
             if 0 < nom < min_height:
                 continue
-            category, cn_name, province = classify(item["tvg_id"], item["name"])
-            if not category:
-                continue
-            key = channel_key(item["tvg_id"])
-            if not key:
+
+            if item["tvg_id"]:
+                category, cn_name, province = classify(item["tvg_id"], item["name"])
+                key = channel_key(item["tvg_id"])
+            else:
+                category, cn_name, province, key = classify_by_name(item["name"], item["group"])
+            if not category or not key:
                 continue
             seen_urls.add(url)
             ch = by_key.setdefault(key, {
@@ -161,6 +173,7 @@ def collect(sources, min_height):
             ch["sources"].append({
                 "url": url,
                 "nominal": nom,
+                "response_ms": item.get("response_ms", 99999),
                 "hd": "HD" in item["name"] or "1080" in item["name"] or "2160" in item["name"],
             })
 
@@ -208,6 +221,7 @@ def finalize(by_key, min_height):
             continue
         chosen.sort(key=lambda s: (
             0 if s.get("verified") else 1,
+            s.get("response_ms", 99999),   # 同等条件下优先响应快的线路
             0 if s["nominal"] >= min_height else 1,
             -s["nominal"],
         ))
