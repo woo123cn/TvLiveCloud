@@ -1,35 +1,45 @@
 name: 每日验证并更新直播源
 
-# 每天北京时间 08:00（UTC 00:00）自动运行；也可在 Actions 页面手动触发。
 on:
   schedule:
+    # 每天北京时间 08:00（UTC 00:00）
     - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-live-sources
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 安装 ffprobe（用于真实清晰度校验）
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-
-      - name: 设置 Python
+      - name: 安装 Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 抓取、校验并更新频道列表
+      - name: 安装 ffprobe
+        timeout-minutes: 4
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: 检查 ffprobe
+        run: ffprobe -version | head -1
+
+      - name: 抓取并校验直播源
+        timeout-minutes: 7
         run: python3 scripts/fetch_sources.py
 
-      - name: 提交变更（仅在数据变化时）
+      - name: 提交并推送更新
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -38,6 +48,7 @@ jobs:
             echo "本期频道列表无变化"
           else
             git commit -m "chore: 每日更新直播源 $(date -u +%Y-%m-%d)"
-            git push
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
             echo "频道列表已更新并推送"
           fi
