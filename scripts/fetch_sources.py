@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 
@@ -54,8 +55,10 @@ HEADERS = {
                   "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 }
 
-PROBE_TIMEOUT = 15          # 单条流探测超时（秒）
-MAX_WORKERS = 12            # 并发探测线程数
+PROBE_TIMEOUT = 8           # 单条流探测超时（秒）
+MAX_WORKERS = 12            # 并发探测线程数，避免云端构建机过载
+MAX_CANDIDATES_PER_CHANNEL = 3  # 探测前每个频道最多保留的候选源
+PROBE_BUDGET_SEC = 180      # 全部探测总时间上限（秒），超时立即收尾
 MAX_URLS_PER_CHANNEL = 3    # 每个频道最多保留的备用源数量
 RES_RE = re.compile(r"(\d{3,4})[x,](\d{3,4})")
 
@@ -116,12 +119,11 @@ def probe_resolution(url):
     cmd = [
         "ffprobe", "-v", "error", "-select_streams", "v:0",
         "-show_entries", "stream=width,height", "-of", "csv=p=0",
-        "-rw_timeout", "10000000", "-probesize", "2000000",
+        "-rw_timeout", "8000000", "-probesize", "1500000",
         url,
     ]
     try:
-        import subprocess
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=PROBE_TIMEOUT)
         m = re.search(r"(\d{3,4}),(\d{3,4})", r.stdout)
         if m:
             w, h = int(m.group(1)), int(m.group(2))
@@ -177,17 +179,24 @@ def collect(sources, min_height):
                 "hd": "HD" in item["name"] or "1080" in item["name"] or "2160" in item["name"],
             })
 
+    # 探测前先裁剪候选源：优先响应快的线路，避免云端构建耗时过长
+    for ch in by_key.values():
+        ch["sources"] = sorted(
+            ch["sources"],
+            key=lambda s: s.get("response_ms", 99999),
+        )[:MAX_CANDIDATES_PER_CHANNEL]
+
     log(f"共抓取 {fetched}/{len(sources)} 个源，得到 {len(by_key)} 个候选频道")
     return by_key
 
 
 def verify(by_key, min_height):
-    """并发探测所有候选源，返回验证统计。"""
+    """并发探测候选源；带总时间上限，超时后未探测源按名义分辨率处理。"""
     jobs = []
     for ch in by_key.values():
         for s in ch["sources"]:
             jobs.append((ch, s))
-    log(f"开始 ffprobe 校验 {len(jobs)} 条流（并发 {MAX_WORKERS}）...")
+    log(f"开始 ffprobe 校验 {len(jobs)} 条流（并发 {MAX_WORKERS}，总上限 {PROBE_BUDGET_SEC} 秒）...")
 
     def work(pair):
         ch, s = pair
@@ -195,14 +204,31 @@ def verify(by_key, min_height):
         return ch, s, h, w
 
     ok = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        for ch, s, h, w in ex.map(work, jobs):
+    done = 0
+    deadline = time.monotonic() + PROBE_BUDGET_SEC
+    ex = concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS)
+    futures = {ex.submit(work, pair): pair for pair in jobs}
+    try:
+        for fut in concurrent.futures.as_completed(futures, timeout=PROBE_BUDGET_SEC):
+            ch, s, h, w = fut.result()
             s["real_height"] = h
             s["real_width"] = w
             s["verified"] = h >= min_height
             if s["verified"]:
                 ok += 1
-    log(f"校验完成：{ok}/{len(jobs)} 条源达到 {min_height}P 及以上")
+            done += 1
+            if done % 25 == 0:
+                remain = max(0, int(deadline - time.monotonic()))
+                log(f"探测进度 {done}/{len(jobs)}，已通过 {ok}，剩余预算 {remain} 秒")
+    except concurrent.futures.TimeoutError:
+        log(f"探测达到总时间上限（{PROBE_BUDGET_SEC} 秒），停止等待剩余流")
+    finally:
+        for fut in futures:
+            fut.cancel()
+        ex.shutdown(wait=False, cancel_futures=True)
+
+    # 未实际探测的源不做真实校验标记；finalize 会按名义分辨率决定是否作为备用
+    log(f"校验完成：实际探测 {done}/{len(jobs)} 条，其中 {ok} 条达到 {min_height}P 及以上")
     return ok
 
 
