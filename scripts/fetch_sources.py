@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-直播源聚合与每日校验脚本
+直播源聚合与每日校验脚本（v3：音轨校验 + 官方源优先）
 ================================================================
 职责：
   1. 从多个公开播放列表中抓取直播源（支持任意 M3U 源扩展）；
   2. 按频道归类为「中央台 / 各省频道」，只保留中国大陆中央/省级频道；
-  3. 用 ffprobe 真实探测每条流的分辨率，仅保留 720P 及以上清晰度的源；
-  4. 【v2 新增】探测音频编码，剔除 MP2/AC3/DTS 等国产电视不支持的音频，
-     解决「有画面没声音」；某频道全部源音频不兼容则剔除该频道；
-  5. 【v2 新增】通用流/错台黑名单，剔除被错标的共享流（如 jishi/cpN），
-     解决「线路内容与频道不符」；
-  6. 验证失效时，下次运行会从源池重新抓取补充（无状态、幂等、可重复运行）；
-  7. 输出结构化 channels.json，供 Android TV 客户端启动时下载。
+  3. 用 ffprobe 真实探测每条流的【分辨率 + 音轨】，只保留 720P 及以上、
+     且带电视可解码音轨（AAC/MP3/Opus 等）的源；
+     —— 无音轨、MP2/AC3/DTS 等电视常见无声编码一律剔除，根治「有画面没声音」；
+  4. 官方 CDN 源（央视 shangyan、各省台自建 CDN）优先排序，聚合杂源降为备用，
+     并加入错台源黑名单，减少「频道显示与画面不一致」；
+  5. 验证失效时，下次运行会从源池重新抓取补充（无状态、幂等、可重复运行）；
+  6. 输出结构化 channels.json，供 Android TV 客户端启动时下载。
 
 运行：
-  python3 fetch_sources.py                 # 使用内置源
-  python3 fetch_sources.py --extra a.m3u   # 追加自定义源
-  python3 fetch_sources.py --min-height 1080   # 提高清晰度门槛
-  python3 fetch_sources.py --keep-bad-audio   # 【v2】保留不兼容音频源（调试用，默认剔除）
+  python3 fetch_sources.py                       # 使用内置源
+  python3 fetch_sources.py --extra a.m3u         # 追加自定义源
+  python3 fetch_sources.py --min-height 1080     # 提高清晰度门槛
 
 依赖：Python 3.8+ 标准库 + ffprobe（ffmpeg 套件）。无需 pip 依赖。
 """
@@ -33,6 +32,7 @@ import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
 from channel_map import classify, classify_by_name, channel_key
 
@@ -48,6 +48,8 @@ DEFAULT_SOURCES = [
     # 国内每日自检源：每条带 response-time，多个备用线路（优先使用）
     "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv_status.m3u8",
     "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province_status.m3u8",
+    # 精选央视/卫视源池（官方 CDN 占比高，作为补充）
+    "https://huggingface.co/datasets/junwen-yang/iptv-cctv/resolve/main/cctv.m3u",
     # 国际社区源：作为补充，部分源在国内访问不稳定，由 ffprobe 校验后决定去留
     "https://iptv-org.github.io/iptv/countries/cn.m3u",
     "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u",
@@ -60,62 +62,76 @@ HEADERS = {
                   "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 }
 
-PROBE_TIMEOUT = 8           # 单条流探测超时（秒）
+PROBE_TIMEOUT = 9           # 单条流探测超时（秒，音轨探测略慢）
 MAX_WORKERS = 12            # 并发探测线程数，避免云端构建机过载
 MAX_CANDIDATES_PER_CHANNEL = 3  # 探测前每个频道最多保留的候选源
-PROBE_BUDGET_SEC = 180      # 全部探测总时间上限（秒），超时立即收尾
+PROBE_BUDGET_SEC = 240      # 全部探测总时间上限（秒），超时立即收尾
 MAX_URLS_PER_CHANNEL = 3    # 每个频道最多保留的备用源数量
 RES_RE = re.compile(r"(\d{3,4})[x,](\d{3,4})")
 
 # ---------------------------------------------------------------------------
-# 【v2 新增】音频兼容性白名单 / 黑名单
+# 音轨白名单 / 黑名单
+# 电视（尤其小米/国产 Android TV）通常只硬解 AAC/MP3/Opus。
 # ---------------------------------------------------------------------------
-# 国产 Android TV（小米电视等）内置播放器普遍支持的音频编码：保留
-AUDIO_OK_CODECS = {"aac", "mp3", "mp4a"}
-# 明确不支持的音频编码：有画面但无声音的元凶，剔除
-#   mp2  -> 湖北卫视等源（实测小米电视 2021 无声音）
-#   ac3 / eac3 / dts / truehd -> 需硬件解码，多数国产 TV 不支持
+AUDIO_OK_CODECS = {"aac", "mp3", "opus", "vorbis", "flac", "alac"}
 AUDIO_BAD_CODECS = {
-    "mp2", "mp1", "ac3", "eac3", "dts", "dtshd", "truehd",
-    "flac", "wma", "wmav2", "pcm_s16le", "pcm_s16be", "pcm_s24le",
+    "mp2", "mp1", "ac3", "eac3", "dts", "dtshd", "dts-hd", "truehd",
+    "aac_latm", "g711a", "g711u", "pcm_s16le", "pcm_s24le",
 }
-# 探测不到音频时标记 unknown：保守处理，不剔除，仅排序降级（避免误杀探测失败的源）
 
 # ---------------------------------------------------------------------------
-# 【v2 新增】通用流 / 错台黑名单
-# 命中任意正则的 URL 直接剔除。这类 URL 无明确频道标识，常被上游源池错标。
-# 典型：event.pull.hebtv.com/jishi/cp1.m3u8 被错标成 CCTV-13，实际播游戏解说。
-# 可按需追加自己的规则。
+# 官方 CDN 域名：命中即视为「官方源」，排序时优先，可信度更高、不易错台。
 # ---------------------------------------------------------------------------
+OFFICIAL_HOSTS = (
+    "cmsrict.com",        # 央视 shangyan-livod-cdn（G_CCTV-XX-HQ）
+    "cctv.com", "cntv.cn", "yangshipin.cn", "volcfcdn.com", "bdydns.com",  # 央视/佰视睿 CDN
+    "cztv.com",           # 浙江卫视
+    "mgtv.com",           # 湖南芒果 TV
+    "iqilu.com",          # 山东齐鲁
+    "sctv.com",           # 四川
+    "hebtv.com",          # 河北
+    "bestv.cn",           # 百视通/东方卫视
+    "nmtv.cn",            # 内蒙古
+    "wsrtv.com.cn",       # 山西
+    "gztv.com",           # 广州
+    "hndt.com",           # 河南大象
+    "kcdnvip.com", "jdshipin.com", "zohi.tv", "lanzhousobey.cn",
+)
+
+# 已知「有画面无音轨」的源主机（实测为纯视频流，电视上无声）。
+# 这些源即使探测读不到流也绝不能进兜底，直接拉黑。
+NO_AUDIO_HOSTS = {
+    "107.150.60.122", "74.91.26.218", "go.bkpcp.top",
+}
+
+# 已知错台/异常源特征：命中即整条剔除。
+# jishi/cpN：河北 IPTV 的 jishi 聚合源，实测经常挂到 CCTV-13 等频道下但播的是别的台。
 SUSPICIOUS_URL_PATTERNS = [
-    re.compile(r"/jishi/cp\d+", re.I),          # 河北台 jishi 系列通用共享流（CCTV-13 错标源）
-    re.compile(r"event\.pull\.hebtv\.com/jishi", re.I),
-    # re.compile(r"your-bad-domain\.com", re.I),  # 示例：追加自定义黑名单
+    re.compile(r"/jishi/cp\d+", re.I),
 ]
-
-# 【v2 新增】频道黑名单：整个频道不输出。
-# 用途：某些频道所有源都是 MP2/AC3 等电视不支持的音频（有画面无声音），
-# 且音频探测不稳定时，按频道名称硬性剔除，稳定可靠。
-# 名称与 channels.json 中的 name 字段一致（如「湖北卫视」）。
-CHANNEL_BLACKLIST = {
-    "湖北卫视",   # 源均为 MP2 音频，小米电视 2021 无声音
-    # "辽宁卫视",  # 示例：按需追加
-}
-
-# best-fan 源池中 response-time=120ms 是「未测速」的占位默认值，
-# 真正测速成功的源是 28ms/30ms/45ms 等小数值。占位源排序降级。
-RESPONSE_MS_PLACEHOLDER = 120
 
 
 def log(msg):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
+def is_official(url):
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except Exception:
+        return False
+    return any(host == h or host.endswith("." + h) for h in OFFICIAL_HOSTS)
+
+
 def is_suspicious(url):
-    """【v2】通用流/错台黑名单命中判断。"""
-    for p in SUSPICIOUS_URL_PATTERNS:
-        if p.search(url or ""):
+    if any(p.search(url) for p in SUSPICIOUS_URL_PATTERNS):
+        return True
+    try:
+        host = (urlparse(url).hostname or "").lower()
+        if host in NO_AUDIO_HOSTS:
             return True
+    except Exception:
+        pass
     return False
 
 
@@ -164,99 +180,36 @@ def nominal_height(name):
 
 
 # ---------------------------------------------------------------------------
-# ffprobe 真实分辨率 + 音频编码校验
+# ffprobe 真实校验：分辨率 + 音轨
 # ---------------------------------------------------------------------------
-def _ffprobe_streams(url, timeout=PROBE_TIMEOUT, probesize="3000000", analyzeduration="6000000"):
-    """调用 ffprobe 拿流信息，返回 streams 列表；失败返回空列表。"""
+def probe_stream(url):
+    """
+    返回 (height, width, audio_ok, audio_codec, has_stream)。
+      - height/width：真实视频分辨率，探测失败为 0；
+      - audio_ok：是否存在电视可解码的音轨（无音轨或不兼容编码均为 False）；
+      - audio_codec：探测到的音频编码名（用于日志/统计）；
+      - has_stream：是否成功读到至少一条视频流（用于区分「探测失败」与「真无音轨」）。
+    """
     cmd = [
-        "ffprobe", "-v", "error",
-        "-show_entries", "stream=codec_type,codec_name,width,height",
-        "-of", "json",
-        "-rw_timeout", "8000000",
-        "-probesize", probesize,
-        "-analyzeduration", analyzeduration,
+        "ffprobe", "-v", "error", "-show_streams", "-of", "json",
+        "-rw_timeout", "8000000", "-probesize", "2000000",
         url,
     ]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        return json.loads(r.stdout).get("streams", [])
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=PROBE_TIMEOUT)
+        info = json.loads(r.stdout)
+        streams = info.get("streams", [])
+        v = next((s for s in streams if s.get("codec_type") == "video"), None)
+        h = w = 0
+        if v:
+            h = int(v.get("height") or 0)
+            w = int(v.get("width") or 0)
+        audios = [s for s in streams if s.get("codec_type") == "audio"]
+        codec = (audios[0].get("codec_name") or "").lower() if audios else ""
+        audio_ok = bool(codec) and codec in AUDIO_OK_CODECS
+        return h, w, audio_ok, codec, bool(v)
     except Exception:
-        return []
-
-
-def _codec_status(codec):
-    c = (codec or "").strip().lower()
-    if c in AUDIO_OK_CODECS:
-        return "ok"
-    if c in AUDIO_BAD_CODECS:
-        return "bad"
-    return "unknown"
-
-
-def _audio_codec_from_segment(url):
-    """兜底：下载第一个 HLS 分片，从 TS 头探测音频编码。直播流直探失败时用。"""
-    try:
-        data = urllib.request.urlopen(
-            urllib.request.Request(url, headers=HEADERS), timeout=6
-        ).read().decode("utf-8", "ignore")
-        segs = [l.strip() for l in data.splitlines() if l.strip() and not l.startswith("#")]
-        if not segs:
-            return ""
-        base = url.rsplit("/", 1)[0] + "/"
-        seg = segs[0] if segs[0].startswith("http") else base + segs[0]
-        raw = urllib.request.urlopen(
-            urllib.request.Request(seg, headers=HEADERS), timeout=6
-        ).read()
-        tmp = os.path.join("/tmp", f"_aud_{abs(hash(url)) % 100000}.ts")
-        with open(tmp, "wb") as f:
-            f.write(raw)
-        streams = _ffprobe_streams(tmp, timeout=10, probesize="5000000", analyzeduration="5000000")
-        codec = ""
-        for s in streams:
-            if s.get("codec_type") == "audio":
-                codec = s.get("codec_name") or ""
-                break
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
-        return codec
-    except Exception:
-        return ""
-
-
-def probe_stream(url):
-    """返回 (height, width, audio_codec, audio_status)。
-    audio_status: 'ok' 兼容 / 'bad' 不兼容 / 'unknown' 探测失败或未知。
-    音频直探为 unknown 时重试一次，仍失败则下载分片兜底——提升 MP2 识别率。
-    """
-    streams = _ffprobe_streams(url)
-    h = w = 0
-    codec = ""
-    for s in streams:
-        ct = s.get("codec_type")
-        if ct == "video" and not h:
-            h = int(s.get("height") or 0)
-            w = int(s.get("width") or 0)
-        elif ct == "audio" and not codec:
-            codec = (s.get("codec_name") or "").strip().lower()
-
-    status = _codec_status(codec)
-    # 音频未知：重试一次（直播流常需多读几个分片才有音轨信息）
-    if status == "unknown":
-        streams2 = _ffprobe_streams(url)
-        for s in streams2:
-            if s.get("codec_type") == "audio" and s.get("codec_name"):
-                codec = s.get("codec_name").strip().lower()
-                break
-        status = _codec_status(codec)
-    # 仍未知：下载分片兜底
-    if status == "unknown":
-        codec2 = _audio_codec_from_segment(url)
-        if codec2:
-            codec = codec2
-            status = _codec_status(codec)
-    return h, w, codec, status
+        return 0, 0, False, "", False
 
 
 # ---------------------------------------------------------------------------
@@ -266,7 +219,6 @@ def collect(sources, min_height):
     by_key = {}
     seen_urls = set()
     fetched = 0
-    skipped_suspicious = 0
     for src in sources:
         try:
             text = fetch_m3u(src)
@@ -282,9 +234,8 @@ def collect(sources, min_height):
                 continue
             if url in seen_urls:
                 continue
-            # 【v2】通用流/错台黑名单：直接剔除
+            # 错台源特征，直接剔除
             if is_suspicious(url):
-                skipped_suspicious += 1
                 continue
             nom = nominal_height(item["name"]) or nominal_height(item.get("tvg_name", ""))
             # 名义分辨率低于门槛的直接淘汰（576p/540p/480p 等）
@@ -307,23 +258,23 @@ def collect(sources, min_height):
                 "url": url,
                 "nominal": nom,
                 "response_ms": item.get("response_ms", 99999),
+                "official": is_official(url),
                 "hd": "HD" in item["name"] or "1080" in item["name"] or "2160" in item["name"],
             })
 
-    # 探测前先裁剪候选源：优先响应快的线路，避免云端构建耗时过长
+    # 探测前先裁剪候选源：官方优先、响应快的优先，避免云端构建耗时过长
     for ch in by_key.values():
         ch["sources"] = sorted(
             ch["sources"],
-            key=lambda s: s.get("response_ms", 99999),
+            key=lambda s: (0 if s["official"] else 1, s.get("response_ms", 99999)),
         )[:MAX_CANDIDATES_PER_CHANNEL]
 
-    log(f"共抓取 {fetched}/{len(sources)} 个源，得到 {len(by_key)} 个候选频道"
-        f"（黑名单剔除 {skipped_suspicious} 条通用流）")
+    log(f"共抓取 {fetched}/{len(sources)} 个源，得到 {len(by_key)} 个候选频道")
     return by_key
 
 
 def verify(by_key, min_height):
-    """并发探测候选源的分辨率与音频编码；带总时间上限，超时后未探测源按名义分辨率处理。"""
+    """并发探测候选源；带总时间上限，超时后未探测源按名义分辨率处理。"""
     jobs = []
     for ch in by_key.values():
         for s in ch["sources"]:
@@ -332,32 +283,30 @@ def verify(by_key, min_height):
 
     def work(pair):
         ch, s = pair
-        h, w, codec, status = probe_stream(s["url"])
-        return ch, s, h, w, codec, status
+        h, w, audio_ok, codec, has_stream = probe_stream(s["url"])
+        return ch, s, h, w, audio_ok, codec, has_stream
 
     ok = 0
     done = 0
-    audio_bad = 0
     deadline = time.monotonic() + PROBE_BUDGET_SEC
     ex = concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS)
     futures = {ex.submit(work, pair): pair for pair in jobs}
     try:
         for fut in concurrent.futures.as_completed(futures, timeout=PROBE_BUDGET_SEC):
-            ch, s, h, w, codec, status = fut.result()
+            ch, s, h, w, audio_ok, codec, has_stream = fut.result()
             s["real_height"] = h
             s["real_width"] = w
-            s["verified"] = h >= min_height
+            s["audio_ok"] = audio_ok
             s["audio_codec"] = codec
-            s["audio_status"] = status
+            s["has_stream"] = has_stream
+            # 关键：真实校验通过 = 分辨率达标 且 音轨可解码
+            s["verified"] = (h >= min_height) and audio_ok
             if s["verified"]:
                 ok += 1
-            if status == "bad":
-                audio_bad += 1
             done += 1
             if done % 25 == 0:
                 remain = max(0, int(deadline - time.monotonic()))
-                log(f"探测进度 {done}/{len(jobs)}，画面达标 {ok}，音频不兼容 {audio_bad}，"
-                    f"剩余预算 {remain} 秒")
+                log(f"探测进度 {done}/{len(jobs)}，已通过 {ok}，剩余预算 {remain} 秒")
     except concurrent.futures.TimeoutError:
         log(f"探测达到总时间上限（{PROBE_BUDGET_SEC} 秒），停止等待剩余流")
     finally:
@@ -365,56 +314,42 @@ def verify(by_key, min_height):
             fut.cancel()
         ex.shutdown(wait=False, cancel_futures=True)
 
-    log(f"校验完成：实际探测 {done}/{len(jobs)} 条，画面达标 {ok} 条，音频不兼容 {audio_bad} 条")
-    return ok, audio_bad
+    log(f"校验完成：实际探测 {done}/{len(jobs)} 条，其中 {ok} 条达 {min_height}P 且音轨可解码")
+    return ok
 
 
-def finalize(by_key, min_height, keep_bad_audio=False):
+def finalize(by_key, min_height):
     """为每个频道挑选可用源并组装最终 JSON 结构。"""
     channels = {"cctv": [], "province": []}
     total_urls = 0
     verified_channels = 0
-    removed_channels = []       # 【v2】因音频全不兼容而剔除的频道
-    removed_audio_sources = 0   # 【v2】因音频不兼容而剔除的源数量
+    removed_audio_sources = 0
 
     for ch in by_key.values():
-        # 【v2】频道黑名单：整个频道不输出（如全部源 MP2、电视无声音的频道）
-        if ch.get("name") in CHANNEL_BLACKLIST:
-            removed_channels.append(ch["name"])
-            log(f"剔除频道（频道黑名单）: {ch['name']}")
-            continue
-
         srcs = ch["sources"]
-
-        # 【v2】音频过滤
-        audio_ok = [s for s in srcs if s.get("audio_status") == "ok"]
-        audio_bad = [s for s in srcs if s.get("audio_status") == "bad"]
-        audio_unknown = [s for s in srcs if s.get("audio_status") == "unknown"]
-
-        if not keep_bad_audio:
-            # 用户选择 B：若一个频道所有源音频都明确不兼容 -> 剔除整个频道
-            if srcs and not audio_ok and not audio_unknown:
-                removed_channels.append(ch["name"])
-                log(f"剔除频道（全部源音频不兼容，如 MP2）: {ch['name']}")
-                continue
-            # 剔除明确不兼容音频的源，保留兼容源 + 未知源（保守）
-            usable = audio_ok + audio_unknown
-            removed_audio_sources += len(audio_bad)
-        else:
-            usable = list(srcs)
+        # 音轨不达标的源（明确探测到视频流但无可用音轨 / 编码不兼容）一律剔除，
+        # 不进入 good 也不进入 fallback —— 从根上避免「有画面没声音」。
+        audio_bad = [s for s in srcs if s.get("has_stream") and not s.get("audio_ok")]
+        removed_audio_sources += len(audio_bad)
+        usable = [s for s in srcs if not (s.get("has_stream") and not s.get("audio_ok"))]
 
         good = [s for s in usable if s.get("verified")]
-        fallback = [s for s in usable if not s.get("verified") and s["nominal"] >= min_height]
+        # fallback 仅限：未探测到（超时/读不到流）但名义分辨率达标的【官方源】。
+        # 非官方的探测失败源一律不进兜底——它们多为运营商 PLTV / 杂源，
+        # 实测大量是无音轨的纯视频流，放进兜底会造成「有画面没声音」。
+        # 官方 CDN 源可信、通常为 AAC、不易错台，即使偶发探测失败也可作为备用。
+        fallback = [s for s in usable
+                    if not s.get("verified") and not s.get("has_stream")
+                    and s["nominal"] >= min_height and s.get("official")]
         chosen = (good + fallback)[:MAX_URLS_PER_CHANNEL]
         if not chosen:
             continue
+        # 排序：verified 优先 > 官方源优先 > 真实分辨率高 > 响应快
         chosen.sort(key=lambda s: (
-            0 if s.get("verified") else 1,                                  # 画面达标优先
-            0 if s.get("audio_status") == "ok" else 1,                      # 音频兼容优先
-            0 if s.get("response_ms", 99999) < RESPONSE_MS_PLACEHOLDER else 1,  # 真实测速优先
-            s.get("response_ms", 99999),                                    # 响应快优先
-            0 if s["nominal"] >= min_height else 1,
-            -s["nominal"],
+            0 if s.get("verified") else 1,
+            0 if s.get("official") else 1,
+            -(s.get("real_height") or s["nominal"]),
+            s.get("response_ms", 99999),
         ))
         best = good[0] if good else chosen[0]
         resolution = f"{best.get('real_height') or best['nominal']}p"
@@ -443,7 +378,7 @@ def finalize(by_key, min_height, keep_bad_audio=False):
 
     doc = {
         "version": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generator": "TvLiveCloud-v2",
+        "generator": "TvLiveCloud-v3",
         "min_resolution": min_height,
         "categories": [
             {"id": "cctv", "name": "中央台", "channels": channels["cctv"]},
@@ -455,8 +390,9 @@ def finalize(by_key, min_height, keep_bad_audio=False):
             "province_channels": len(channels["province"]),
             "verified_channels": verified_channels,
             "total_urls": total_urls,
-            "removed_channels_bad_audio": removed_channels,
             "removed_audio_sources": removed_audio_sources,
+            "audio_policy": "keep only AAC/MP3/Opus tracks; drop no-audio & MP2/AC3/DTS",
+            "priority": "official CDN first; suspicious sources blacklisted",
         },
     }
     return doc
@@ -467,8 +403,6 @@ def main():
     ap.add_argument("--min-height", type=int, default=720, help="最低清晰度（默认 720）")
     ap.add_argument("--extra", action="append", default=[], help="追加 M3U 源，可多次指定")
     ap.add_argument("--out", default=OUT_PATH, help="输出文件路径")
-    ap.add_argument("--keep-bad-audio", action="store_true",
-                    help="保留不兼容音频源（调试用；默认剔除 MP2/AC3 等）")
     args = ap.parse_args()
 
     sources = DEFAULT_SOURCES + args.extra
@@ -477,7 +411,7 @@ def main():
         log("警告：未获取到任何频道，保留已有 channels.json（若有）")
         return 0
     verify(by_key, args.min_height)
-    doc = finalize(by_key, args.min_height, keep_bad_audio=args.keep_bad_audio)
+    doc = finalize(by_key, args.min_height)
 
     # 保护：若通过真实校验的频道过少，判定为源异常，不覆盖已有数据
     verified_count = doc["stats"]["verified_channels"]
@@ -491,11 +425,8 @@ def main():
     s = doc["stats"]
     log(f"已写出 {args.out}")
     log(f"中央台 {s['cctv_channels']} / 各省 {s['province_channels']} 个频道，"
-        f"其中 {s['verified_channels']} 个通过真实校验，共 {s['total_urls']} 条备用源")
-    if s["removed_channels_bad_audio"]:
-        log(f"音频不兼容已剔除频道（{len(s['removed_channels_bad_audio'])}）: "
-            + "、".join(s["removed_channels_bad_audio"][:20]))
-    log(f"音频不兼容已剔除源 {s['removed_audio_sources']} 条")
+        f"其中 {s['verified_channels']} 个通过校验，共 {s['total_urls']} 条备用源；"
+        f"剔除无音轨/不兼容源 {s['removed_audio_sources']} 条")
     return 0
 
 
