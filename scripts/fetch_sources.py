@@ -35,6 +35,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 from channel_map import classify, classify_by_name, channel_key
+from blacklist import is_blacklisted  # 手动黑名单（垃圾源/广告源统一拦截，见 blacklist.py）
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -152,7 +153,16 @@ def is_official(url):
     return any(host == h or host.endswith("." + h) for h in OFFICIAL_HOSTS)
 
 
+# 手动黑名单本次运行累计拦截条数（仅用于日志/统计，不影响过滤逻辑）
+BLACKLIST_HITS = []
+
+
 def is_suspicious(url):
+    # 手动黑名单优先拦截（垃圾源/广告源/错台源，统一在 blacklist.py 维护）
+    reason = is_blacklisted(url)
+    if reason:
+        BLACKLIST_HITS.append((url, reason))
+        return True
     if any(p.search(url) for p in SUSPICIOUS_URL_PATTERNS):
         return True
     try:
@@ -428,8 +438,9 @@ def finalize(by_key, min_height):
                 "urls": [],
             }
             channels["province"].append(target)
-        # 覆盖源置顶，其余源去重后接在后面
-        merged = list(ov["urls"])
+        # 覆盖源置顶，其余源去重后接在后面；专属源也要过一遍手动黑名单，
+        # 防止人工填的源里混进已被拉黑的垃圾地址。
+        merged = [u for u in ov["urls"] if not is_blacklisted(u)]
         for u in target.get("urls", []):
             if u not in merged:
                 merged.append(u)
@@ -447,7 +458,7 @@ def finalize(by_key, min_height):
 
     doc = {
         "version": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generator": "TvLiveCloud-v4",
+        "generator": "TvLiveCloud-v5",
         "min_resolution": min_height,
         "categories": [
             {"id": "cctv", "name": "中央台", "channels": channels["cctv"]},
@@ -460,6 +471,7 @@ def finalize(by_key, min_height):
             "verified_channels": verified_channels,
             "total_urls": total_urls,
             "removed_audio_sources": removed_audio_sources,
+            "blacklist_blocked": len(BLACKLIST_HITS),
             "audio_policy": "drop no-audio tracks; MP2 allowed for channels with client FFmpeg soft-decode (see CHANNEL_SOURCE_OVERRIDES)",
             "priority": "official CDN first; suspicious sources blacklisted; per-channel overrides applied",
         },
@@ -495,7 +507,11 @@ def main():
     log(f"已写出 {args.out}")
     log(f"中央台 {s['cctv_channels']} / 各省 {s['province_channels']} 个频道，"
         f"其中 {s['verified_channels']} 个通过校验，共 {s['total_urls']} 条备用源；"
-        f"剔除无音轨/不兼容源 {s['removed_audio_sources']} 条")
+        f"剔除无音轨/不兼容源 {s['removed_audio_sources']} 条；"
+        f"黑名单拦截 {s['blacklist_blocked']} 条")
+    if BLACKLIST_HITS:
+        for u, reason in BLACKLIST_HITS:
+            log(f"  [黑名单拦截] {reason} -> {u[:80]}")
     return 0
 
 
