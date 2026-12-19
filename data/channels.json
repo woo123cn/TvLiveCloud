@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-19T07:23:02Z",
+  "version": "2026-12-19T08:03:34Z",
   "generator": "TvLiveCloud-v5",
   "min_resolution": 720,
   "categories": [
@@ -15,7 +15,8 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8",
+            "http://125.42.150.191:9901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
@@ -38,7 +39,7 @@
           "verified": true,
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8",
-            "http://221.13.234.184:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0"
+            "http://125.42.150.191:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
@@ -83,7 +84,6 @@
           "verified": true,
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5PLUS/G_CCTV-5PLUS.m3u8",
-            "http://124.228.160.215:9901/tsfile/live/0016_1.m3u8?key=txiptv&playlive=1&authid=0",
             "https://php.jdshipin.com/TVOD/iptv.php?id=cctv5p"
           ]
         },
@@ -104,7 +104,7 @@
           "province": "",
           "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV7.png",
           "resolution": "1080p",
-          "verified": true,
+          "verified": false,
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8"
           ]
@@ -117,9 +117,9 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-8-HQ/G_CCTV-8-HQ.m3u8",
             "http://192.151.150.154/live/cctv8k.m3u8",
-            "http://45.192.97.170:8880/play/265874.m3u8"
+            "http://45.192.97.170:8880/play/265874.m3u8",
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-8-HQ/G_CCTV-8-HQ.m3u8"
           ]
         },
         {
@@ -130,6 +130,7 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
+            "http://112.27.5.218:9901/tsfile/live/faacts/0009_1.m3u8?key=txiptv&playlive=1&authid=0",
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-9-HQ/G_CCTV-9-HQ.m3u8"
           ]
         },
@@ -263,8 +264,7 @@
           "resolution": "720p",
           "verified": true,
           "urls": [
-            "http://stream.sun0769.com/dgrtv1/mp4tv1_1500.flv",
-            "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8"
+            "http://stream.sun0769.com/dgrtv1/mp4tv1_1500.flv"
           ]
         },
         {
@@ -344,50 +344,6 @@
           "verified": true,
           "urls": [
             "http://ip1.xiaomidadi.cn:8004/pull/7PXtTuHrH6KsOblC/hls.m3u8"
-          ]
-        },
-        {
-          "id": "JilinRuralChannel",
-          "name": "吉林·农村频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jlxcpd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/index.m3u8"
-          ]
-        },
-        {
-          "id": "JilinCityChannel",
-          "name": "吉林·城市频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jldspd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/index.m3u8"
-          ]
-        },
-        {
-          "id": "JilinLifestyleChannel",
-          "name": "吉林·生活频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jlshpd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/index.m3u8"
-          ]
-        },
-        {
-          "id": "JilinMovieChannel",
-          "name": "吉林·电影频道",
-          "province": "吉林",
-          "logo": "https://www.tvchinese.net/uploads/tv/jlyspd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/index.m3u8"
           ]
         },
         {
@@ -511,8 +467,7 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANDONG-HQ/G_SHANDONG-HQ.m3u8",
-            "http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANDONG-HQ/G_SHANDONG-HQ.m3u8"
           ]
         },
         {
@@ -524,8 +479,18 @@
           "verified": true,
           "urls": [
             "http://222.89.19.39:808/hls/56/index.m3u8",
-            "http://119.39.9.8:9901/tsfile/live/0118_1.m3u8",
             "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=sxwshd"
+          ]
+        },
+        {
+          "id": "GuangzhouTV",
+          "name": "广州·电视台",
+          "province": "广州",
+          "logo": "https://i.imgur.com/ff3KQXp.png",
+          "resolution": "720p",
+          "verified": true,
+          "urls": [
+            "https://tencentplaybusiness.gztv.com/live/zonghes.m3u8"
           ]
         },
         {
@@ -538,17 +503,6 @@
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GUANGXI-HQ/G_GUANGXI-HQ.m3u8",
             "http://198.204.228.26/live/gxwshd.m3u8"
-          ]
-        },
-        {
-          "id": "YanbianCineseComprehensiveChannel",
-          "name": "延边·汉语综合频道",
-          "province": "延边",
-          "logo": "https://www.tvchinese.net/uploads/tv/ybtv2.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://srs.iybtv.cn/video/YBTV11/index.m3u8"
           ]
         },
         {
@@ -789,17 +743,6 @@
           ]
         },
         {
-          "id": "JingmenComprehensiveNewsChannel",
-          "name": "荆门·综合新闻频道",
-          "province": "荆门",
-          "logo": "https://www.tvchinese.net/uploads/tv/jmsxwpd.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "https://stream.jmtv.com.cn/xwzh/sd/live.m3u8?_upt=341f4b8e1791883036"
-          ]
-        },
-        {
           "id": "XizangTVTibetan",
           "name": "西藏·藏语频道",
           "province": "西藏",
@@ -856,18 +799,6 @@
           ]
         },
         {
-          "id": "TonghuaTV",
-          "name": "通化·电视台",
-          "province": "通化",
-          "logo": "https://www.tvchinese.net/uploads/tv/thtv1.jpg",
-          "resolution": "1080p",
-          "verified": true,
-          "urls": [
-            "http://lsfb.avap.jilintv.cn/zqvk7vpj/channel/43ea5771aa44421591f9dfd2b71f1b9b/index.m3u8",
-            "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/43ea5771aa44421591f9dfd2b71f1b9b/index.m3u8"
-          ]
-        },
-        {
           "id": "CN_重庆卫视",
           "name": "重庆卫视",
           "province": "重庆",
@@ -893,6 +824,17 @@
           ]
         },
         {
+          "id": "QinghaiTV",
+          "name": "青海卫视",
+          "province": "青海",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/青海卫视.png",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "http://112.27.5.218:9901/tsfile/live/faacts/0140_1.m3u8?key=txiptv&playlive=1&authid=0"
+          ]
+        },
+        {
           "id": "HeilongjiangTV",
           "name": "黑龙江卫视",
           "province": "黑龙江",
@@ -909,10 +851,10 @@
   "stats": {
     "source_lists": 5,
     "cctv_channels": 18,
-    "province_channels": 59,
-    "verified_channels": 71,
-    "total_urls": 116,
-    "removed_audio_sources": 50,
+    "province_channels": 54,
+    "verified_channels": 65,
+    "total_urls": 108,
+    "removed_audio_sources": 29,
     "blacklist_blocked": 33,
     "audio_policy": "drop no-audio tracks; MP2 allowed for channels with client FFmpeg soft-decode (see CHANNEL_SOURCE_OVERRIDES)",
     "priority": "official CDN first; suspicious sources blacklisted; per-channel overrides applied"
