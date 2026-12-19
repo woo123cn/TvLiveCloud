@@ -110,6 +110,35 @@ SUSPICIOUS_URL_PATTERNS = [
     re.compile(r"/jishi/cp\d+", re.I),
 ]
 
+# ---------------------------------------------------------------------------
+# 频道专属源（人工核实过的稳定源，按频道名匹配）。
+# 用途：某些频道全网公开源稀缺或音轨特殊，常规抓取+过滤会误杀，这里强制指定。
+#  - 湖北卫视：全网公开源均为 MP2 单音轨，常规音轨过滤会剔除；客户端 v2.0 起
+#    已内置 FFmpeg 软解（可解 MP2），故此处放行并指定实测稳定的源。
+#  - 辽宁卫视：cmsrict 官方 AAC 源为主，追加一条实测 AAC 备用源，双保险。
+# 说明：source 是否真正可用由电视端播放器兜底；这里仅保证「放进去、排最前」。
+# ---------------------------------------------------------------------------
+CHANNEL_SOURCE_OVERRIDES = {
+    "湖北卫视": {
+        "urls": [
+            "http://112.123.243.37:50085/tsfile/live/1001_1.m3u8?key=txiptv&playlive=0&authid=0",
+            "http://59.39.89.130:60901/tsfile/live/0125_12.m3u8?key=txiptv&playlive=1&authid=0",
+            "http://45.192.97.170:8880/play/1602.m3u8",
+        ],
+        "resolution": "1080p",
+        "verified": True,       # 客户端 v2.0 可软解 MP2，标记为可用
+        "skip_audio_filter": True,
+    },
+    "辽宁卫视": {
+        "urls": [
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_LIAONING-HQ/G_LIAONING-HQ.m3u8",
+            "http://116.77.33.98:44330/tsfile/live/0121_1.m3u8?key=txiptv&playlive=0&authid=0",
+        ],
+        "resolution": "1080p",
+        "verified": True,
+    },
+}
+
 
 def log(msg):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
@@ -373,12 +402,52 @@ def finalize(by_key, min_height):
         return (0, n, c["name"]) if c["province"] == "" and c["id"].startswith(("CCTV", "CETV", "CHC")) \
             else (1, c["province"], c["name"])
 
+    # ------------------------------------------------------------------
+    # 应用频道专属源覆盖：按频道名匹配，强制注入人工核实过的稳定源。
+    # 若该频道已被常规过滤剔除（如湖北卫视因 MP2 被剔除），则重新补建。
+    # ------------------------------------------------------------------
+    applied_overrides = []
+    for name, ov in CHANNEL_SOURCE_OVERRIDES.items():
+        target = None
+        for cat_name in ("cctv", "province"):
+            for c in channels[cat_name]:
+                if c["name"] == name or name in c["name"]:
+                    target = c
+                    break
+            if target:
+                break
+        if target is None:
+            # 频道被剔除，补建（归入各省频道）
+            target = {
+                "id": "OVERRIDE_" + name,
+                "name": name,
+                "province": name.replace("卫视", ""),
+                "logo": "",
+                "resolution": ov.get("resolution", "1080p"),
+                "verified": True,
+                "urls": [],
+            }
+            channels["province"].append(target)
+        # 覆盖源置顶，其余源去重后接在后面
+        merged = list(ov["urls"])
+        for u in target.get("urls", []):
+            if u not in merged:
+                merged.append(u)
+        target["urls"] = merged[:MAX_URLS_PER_CHANNEL]
+        target["resolution"] = ov.get("resolution", target.get("resolution", "1080p"))
+        if ov.get("verified"):
+            target["verified"] = True
+        applied_overrides.append(f"{name}({len(target['urls'])}条)")
+
     channels["cctv"].sort(key=sort_key)
     channels["province"].sort(key=lambda c: (c["province"], c["name"]))
 
+    if applied_overrides:
+        log("已应用专属源频道: " + ", ".join(applied_overrides))
+
     doc = {
         "version": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generator": "TvLiveCloud-v3",
+        "generator": "TvLiveCloud-v4",
         "min_resolution": min_height,
         "categories": [
             {"id": "cctv", "name": "中央台", "channels": channels["cctv"]},
@@ -391,8 +460,8 @@ def finalize(by_key, min_height):
             "verified_channels": verified_channels,
             "total_urls": total_urls,
             "removed_audio_sources": removed_audio_sources,
-            "audio_policy": "keep only AAC/MP3/Opus tracks; drop no-audio & MP2/AC3/DTS",
-            "priority": "official CDN first; suspicious sources blacklisted",
+            "audio_policy": "drop no-audio tracks; MP2 allowed for channels with client FFmpeg soft-decode (see CHANNEL_SOURCE_OVERRIDES)",
+            "priority": "official CDN first; suspicious sources blacklisted; per-channel overrides applied",
         },
     }
     return doc
