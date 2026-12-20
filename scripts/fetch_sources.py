@@ -99,6 +99,45 @@ OFFICIAL_HOSTS = (
     "kcdnvip.com", "jdshipin.com", "zohi.tv", "lanzhousobey.cn",
 )
 
+# ---------------------------------------------------------------------------
+# ★ 可信源白名单（2026-12-20 新增，防广告/欺诈）★
+# 背景：多个聚合站 IP 定时在频道里插播第三方广告视频，与频道内容无关，
+#       静态抓帧抓不到、换 IP 黑名单也挡不住。根治办法：只收可信源。
+# 规则：一条源必须满足下列之一才进入（STRICT_TRUSTED=True 时强制）：
+#   (a) 主机名命中官方 CDN 域名后缀 TRUSTED_HOSTS；
+#   (b) 命中运营商 IPTV 特征：tsfile/live 且带 key=txiptv 签名，或 /PLTV/ 路径；
+#   (c) 人工核实过的专属源（CHANNEL_SOURCE_OVERRIDES / 官方补位源）。
+# ---------------------------------------------------------------------------
+STRICT_TRUSTED = True
+TRUSTED_HOSTS = (
+    # 央视官方 CDN
+    "cmsrict.com", "cctv.com", "cntv.cn", "yangshipin.cn", "volcfcdn.com", "bdydns.com",
+    # 各省台自建 CDN / 官方域名
+    "cztv.com", "mgtv.com", "iqilu.com", "sctv.com", "hebtv.com", "bestv.cn", "nmtv.cn",
+    "wsrtv.com.cn", "gztv.com", "hndt.com", "sun0769.com", "lzr.com.cn", "ycrmt.cn",
+    "hnntv.cn", "yntv.net", "vtibet.cn", "vzan.com", "cdn-redge.media",
+    "iyb983.cn", "iybtv.cn", "kcdnvip.com", "jdshipin.com", "zohi.tv", "lanzhousobey.cn",
+    "xiaomidadi.cn",
+)
+
+
+def is_trusted(url):
+    """判断是否可信源（官方CDN 或 运营商IPTV签名源）。"""
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except Exception:
+        return False
+    if any(host == h or host.endswith("." + h) for h in TRUSTED_HOSTS):
+        return True
+    low = url.lower()
+    # 运营商 IPTV：tsfile/live 带 txiptv 签名，或移动 PLTV 路径
+    if "tsfile/live" in low and "key=txiptv" in low:
+        return True
+    if "/pltv/" in low:
+        return True
+    return False
+
+
 # 已知「有画面无音轨」的源主机（实测为纯视频流，电视上无声）。
 # 这些源即使探测读不到流也绝不能进兜底，直接拉黑。
 NO_AUDIO_HOSTS = {
@@ -138,6 +177,14 @@ CHANNEL_SOURCE_OVERRIDES = {
         "resolution": "1080p",
         "verified": True,
     },
+    # 2026-12-20：白名单清掉聚合站源后，用央视官方 CDN 给这些频道补位（实测 AAC 1080p）
+    "CCTV-13": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8"], "resolution": "1080p", "verified": True},
+    "东方卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_DONGFANG-HQ/G_DONGFANG-HQ.m3u8"], "resolution": "1080p", "verified": True},
+    "北京卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_BEIJING-HQ/G_BEIJING-HQ.m3u8"], "resolution": "1080p", "verified": True},
+    "江苏卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGSU-HQ/G_JIANGSU-HQ.m3u8"], "resolution": "1080p", "verified": True},
+    "广东卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GUANGDONG-HQ/G_GUANGDONG-HQ.m3u8"], "resolution": "1080p", "verified": True},
+    "山西卫视": {"urls": ["http://119.39.9.8:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0"], "resolution": "1080p", "verified": True},  # 2026-12-20：原 cmsrict 源实为陕西卫视（错台），改真山西卫视（带 txiptv 签名，抓帧核实台标）
+    "甘肃卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GANSU-HQ/G_GANSU-HQ.m3u8"], "resolution": "1080p", "verified": True},
 }
 
 
@@ -155,6 +202,8 @@ def is_official(url):
 
 # 手动黑名单本次运行累计拦截条数（仅用于日志/统计，不影响过滤逻辑）
 BLACKLIST_HITS = []
+# 可信源白名单本次运行累计过滤条数（聚合站/杂源）
+TRUSTED_FILTERED = []
 
 
 def is_suspicious(url):
@@ -273,8 +322,12 @@ def collect(sources, min_height):
                 continue
             if url in seen_urls:
                 continue
-            # 错台源特征，直接剔除
+            # 错台源/广告源特征，直接剔除
             if is_suspicious(url):
+                continue
+            # 可信源白名单：只保留官方CDN/运营商源，挡掉定时插播广告的聚合站杂源
+            if STRICT_TRUSTED and not is_trusted(url):
+                TRUSTED_FILTERED.append(url)
                 continue
             nom = nominal_height(item["name"]) or nominal_height(item.get("tvg_name", ""))
             # 名义分辨率低于门槛的直接淘汰（576p/540p/480p 等）
@@ -458,7 +511,7 @@ def finalize(by_key, min_height):
 
     doc = {
         "version": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generator": "TvLiveCloud-v5",
+        "generator": "TvLiveCloud-v6",
         "min_resolution": min_height,
         "categories": [
             {"id": "cctv", "name": "中央台", "channels": channels["cctv"]},
@@ -472,6 +525,8 @@ def finalize(by_key, min_height):
             "total_urls": total_urls,
             "removed_audio_sources": removed_audio_sources,
             "blacklist_blocked": len(BLACKLIST_HITS),
+            "untrusted_filtered": len(TRUSTED_FILTERED),
+            "trusted_policy": "only official CDN & signed ISP sources; ad-injecting aggregators blocked",
             "audio_policy": "drop no-audio tracks; MP2 allowed for channels with client FFmpeg soft-decode (see CHANNEL_SOURCE_OVERRIDES)",
             "priority": "official CDN first; suspicious sources blacklisted; per-channel overrides applied",
         },
@@ -508,7 +563,8 @@ def main():
     log(f"中央台 {s['cctv_channels']} / 各省 {s['province_channels']} 个频道，"
         f"其中 {s['verified_channels']} 个通过校验，共 {s['total_urls']} 条备用源；"
         f"剔除无音轨/不兼容源 {s['removed_audio_sources']} 条；"
-        f"黑名单拦截 {s['blacklist_blocked']} 条")
+        f"黑名单拦截 {s['blacklist_blocked']} 条；"
+        f"非可信源过滤 {s['untrusted_filtered']} 条")
     if BLACKLIST_HITS:
         for u, reason in BLACKLIST_HITS:
             log(f"  [黑名单拦截] {reason} -> {u[:80]}")
