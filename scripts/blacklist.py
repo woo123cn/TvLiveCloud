@@ -29,17 +29,44 @@ from urllib.parse import urlparse
 # 按主机 / IP 拦截（忽略端口、大小写；填域名会连同子域一起拦）
 BLOCKED_HOSTS = {
     "38.75.136.137",   # 2026-12-18：混入多个频道的广告垃圾源，播放时插入第三方广告视频
+    # ↓ 2026-12-20：批量聚合站 IP，一个 IP 挂几十个频道、定时插播第三方广告（与频道内容无关）
+    "45.192.97.170",   # /play/265XXX.m3u8 批量编号，一个 IP 挂 21 个频道，广告高危
+    "8.138.7.223",     # /so/tool/live/ 聚合站
+    "173.208.212.130", # /720p|1080p/ 批量聚合站
+    "198.204.228.26",  # /live/cctvXX.m3u8 聚合站
+    "192.151.150.154", # /live/ 聚合站
+    "63.141.230.178",  # /gslb/zbdq5.m3u8?id= 同一个 URL 靠参数换频道，典型聚合站
+    "122.136.195.178", # /hls/NN/index.m3u8 批量编号
+    "222.89.19.39",    # /hls/NN/index.m3u8 批量编号
+    "222.223.41.27",   # /hls/NN/index.m3u8 批量编号
+    "119.39.9.8",      # /tsfile/live/ 无 txiptv 签名，来源可疑
+    "218.84.35.38",    # /m3u8/live/ 聚合站
+    "112.27.5.218",    # /tsfile/live/faacts/ 无签名，可疑
+    "live.264788.xyz", # 2026-12-20：假"山西卫视"引流源，画面为盗版警告+Telegram二维码，非真实直播
 }
 
 # 按 URL 子串拦截（直接写死字符串即可）
 BLOCKED_KEYWORDS = [
-    # "some-bad-domain.com/path",
+    "/so/tool/live/",        # 聚合站批量路径
+    "/gslb/zbdq5.m3u8",      # 一个 URL 靠 id 参数换频道的聚合站
 ]
 
 # 按正则拦截（更灵活，可只拦某个路径模式）
 BLOCKED_URL_PATTERNS = [
-    # re.compile(r"/jishi/cp\d+", re.I),
+    re.compile(r"/jishi/cp\d+", re.I),           # 河北 IPTV 错台源
+    re.compile(r"/play/\d{5,7}\.m3u8", re.I),    # /play/数字编号.m3u8 批量聚合站
+    re.compile(r"/hls/\d{1,3}/index\.m3u8", re.I),  # /hls/数字/index.m3u8 批量编号聚合站
+    re.compile(r"/so/tool/live/\d+", re.I),      # /so/tool/live/时间戳编号
 ]
+
+# ---------------------------------------------------------------------------
+# ★ 精确白名单：即使主机命中黑名单，这些 URL 也强制放行 ★
+# 用途：同一 IP 上无签名版本是垃圾源，但带官方签名的版本是核实过的真源
+#       （例：119.39.9.8 无签名版本插广告，带 key=txiptv 签名的是真山西卫视）
+# ---------------------------------------------------------------------------
+ALLOWLIST_EXACT = {
+    "http://119.39.9.8:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0",  # 真山西卫视（2026-12-20 抓帧核实台标）
+}
 
 # ---------------------------------------------------------------------------
 # 以下为匹配逻辑，一般无需修改。
@@ -59,6 +86,10 @@ def _compiled_patterns():
 
 def is_blacklisted(url):
     """检查 URL 是否命中手动黑名单。命中返回原因字符串，否则返回 None。"""
+    # 精确白名单优先：核实过的真源直接放行，不受 IP 黑名单影响
+    if url in ALLOWLIST_EXACT:
+        return None
+
     try:
         host = (urlparse(url).hostname or "").lower()
     except Exception:
