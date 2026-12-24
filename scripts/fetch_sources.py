@@ -183,7 +183,10 @@ CHANNEL_SOURCE_OVERRIDES = {
     "北京卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_BEIJING-HQ/G_BEIJING-HQ.m3u8"], "resolution": "1080p", "verified": True},
     "江苏卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGSU-HQ/G_JIANGSU-HQ.m3u8"], "resolution": "1080p", "verified": True},
     "广东卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GUANGDONG-HQ/G_GUANGDONG-HQ.m3u8"], "resolution": "1080p", "verified": True},
-    "山西卫视": {"urls": ["http://119.39.9.8:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0"], "resolution": "1080p", "verified": True},  # 2026-12-20：原 cmsrict 源实为陕西卫视（错台），改真山西卫视（带 txiptv 签名，抓帧核实台标）
+    # 2026-12-20：原 cmsrict G_SHANXI-HQ 实为陕西卫视（错台），改真山西卫视（带 txiptv 签名，抓帧核实台标）。
+    # replace=True：只用下面核实的真源，不接收上游误标注的 G_SHANXI-HQ 备用源
+    #   （G_SHANXI-HQ 是陕西卫视的正牌源，不能全局拉黑，否则误杀陕西卫视；只在山西卫视这里排除）。
+    "山西卫视": {"urls": ["http://119.39.9.8:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0"], "resolution": "1080p", "verified": True, "replace": True},
     "甘肃卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GANSU-HQ/G_GANSU-HQ.m3u8"], "resolution": "1080p", "verified": True},
 }
 
@@ -550,9 +553,10 @@ def finalize(by_key, min_height):
         # 覆盖源置顶，其余源去重后接在后面；专属源也要过一遍手动黑名单，
         # 防止人工填的源里混进已被拉黑的垃圾地址。
         merged = [u for u in ov["urls"] if not is_blacklisted(u)]
-        for u in target.get("urls", []):
-            if u not in merged:
-                merged.append(u)
+        if not ov.get("replace"):
+            for u in target.get("urls", []):
+                if u not in merged:
+                    merged.append(u)
         target["urls"] = merged[:MAX_URLS_PER_CHANNEL]
         target["resolution"] = ov.get("resolution", target.get("resolution", "1080p"))
         if ov.get("verified"):
