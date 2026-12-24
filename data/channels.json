@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-24T02:34:52Z",
+  "version": "2026-12-24T04:04:59Z",
   "generator": "TvLiveCloud-v6",
   "min_resolution": 720,
   "categories": [
@@ -53,6 +53,17 @@
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8",
             "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8"
+          ]
+        },
+        {
+          "id": "CCTV4Europe",
+          "name": "CCTV4Europe",
+          "province": "",
+          "logo": "",
+          "resolution": "720p",
+          "verified": true,
+          "urls": [
+            "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/cctv_4/live.livx/playlist.m3u8"
           ]
         },
         {
@@ -381,8 +392,8 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8",
-            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8",
+            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8"
           ]
         },
         {
@@ -448,8 +459,8 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANDONG-HQ/G_SHANDONG-HQ.m3u8",
-            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANDONG-HQ/G_SHANDONG-HQ.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANDONG-HQ/G_SHANDONG-HQ.m3u8",
+            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANDONG-HQ/G_SHANDONG-HQ.m3u8"
           ]
         },
         {
@@ -801,11 +812,11 @@
   ],
   "stats": {
     "source_lists": 5,
-    "cctv_channels": 17,
+    "cctv_channels": 18,
     "province_channels": 51,
-    "verified_channels": 60,
-    "total_urls": 95,
-    "removed_audio_sources": 27,
+    "verified_channels": 61,
+    "total_urls": 96,
+    "removed_audio_sources": 14,
     "blacklist_blocked": 160,
     "untrusted_filtered": 434,
     "trusted_policy": "only official CDN & signed ISP sources; ad-injecting aggregators blocked",
