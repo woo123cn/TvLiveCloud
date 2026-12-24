@@ -187,6 +187,62 @@ CHANNEL_SOURCE_OVERRIDES = {
     "甘肃卫视": {"urls": ["http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GANSU-HQ/G_GANSU-HQ.m3u8"], "resolution": "1080p", "verified": True},
 }
 
+# ---------------------------------------------------------------------------
+# 央视官方保底种子（广电总台 CDN cmsrict.com，实测 1080P / H.264 / AAC）
+# 背景：上游公开源池每日波动，个别央视台的官方源可能某天从抓取结果里消失，
+#       导致电视端「中央台频道不见了」。这里内置全部 17 个央视台官方源，
+#       在 collect 之后强制并入候选池：归入「中央台」、参与真实画质/音轨校验，
+#       且官方源置顶，彻底不受上游源池波动影响。
+# 格式：(channel_key, 规范频道名, 官方源 URL)
+# ---------------------------------------------------------------------------
+CCTV_GUARANTEED_SEEDS = [
+    ("CCTV1", "CCTV-1 综合", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8"),
+    ("CCTV2", "CCTV-2 财经", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8"),
+    ("CCTV3", "CCTV-3 综艺", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8"),
+    ("CCTV4", "CCTV-4", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8"),
+    ("CCTV5", "CCTV-5", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8"),
+    ("CCTV5Plus", "CCTV-5+ 体育赛事", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5PLUS/G_CCTV-5PLUS.m3u8"),
+    ("CCTV6", "CCTV-6 电影", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8"),
+    ("CCTV7", "CCTV-7 国防军事", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8"),
+    ("CCTV8", "CCTV-8 电视剧", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-8-HQ/G_CCTV-8-HQ.m3u8"),
+    ("CCTV9", "CCTV-9 纪录", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-9-HQ/G_CCTV-9-HQ.m3u8"),
+    ("CCTV10", "CCTV-10 科教", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-10-HQ/G_CCTV-10-HQ.m3u8"),
+    ("CCTV11", "CCTV-11 戏曲", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-11-HQ/G_CCTV-11-HQ.m3u8"),
+    ("CCTV12", "CCTV-12 社会与法", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-12-HQ/G_CCTV-12-HQ.m3u8"),
+    ("CCTV13", "CCTV-13 新闻", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8"),
+    ("CCTV14", "CCTV-14 少儿", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-14-HQ/G_CCTV-14-HQ.m3u8"),
+    ("CCTV15", "CCTV-15 音乐", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-15-HQ/G_CCTV-15-HQ.m3u8"),
+    ("CCTV17", "CCTV-17 农业农村", "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-17-HQ/G_CCTV-17-HQ.m3u8"),
+]
+
+
+def inject_guaranteed_cctv(by_key):
+    """把央视官方保底源并入候选池，确保中央台不因上游源池波动而缺失。"""
+    added = 0
+    for key, name, url in CCTV_GUARANTEED_SEEDS:
+        if is_blacklisted(url):
+            continue
+        ch = by_key.get(key)
+        if ch is None:
+            ch = {
+                "id": key, "name": name, "province": "",
+                "logo": "", "category": "cctv", "sources": [],
+            }
+            by_key[key] = ch
+            added += 1
+        else:
+            # 归正分类：确保是中央台、规范名称
+            ch["category"] = "cctv"
+            ch["province"] = ""
+            ch["name"] = name
+        if not any(s["url"] == url for s in ch["sources"]):
+            ch["sources"].insert(0, {
+                "url": url, "nominal": 1080, "response_ms": 0,
+                "official": True, "hd": True,
+            })
+    log(f"央视官方保底种子：新增 {added} 个频道，共保底 {len(CCTV_GUARANTEED_SEEDS)} 个中央台")
+    return added
+
 
 def log(msg):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
@@ -546,6 +602,7 @@ def main():
     if not by_key:
         log("警告：未获取到任何频道，保留已有 channels.json（若有）")
         return 0
+    inject_guaranteed_cctv(by_key)
     verify(by_key, args.min_height)
     doc = finalize(by_key, args.min_height)
 
