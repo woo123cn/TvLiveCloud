@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-24T02:29:02Z",
+  "version": "2026-12-24T02:34:52Z",
   "generator": "TvLiveCloud-v6",
   "min_resolution": 720,
   "categories": [
@@ -237,14 +237,15 @@
           ]
         },
         {
-          "id": "OVERRIDE_东方卫视",
+          "id": "DragonTVInternational",
           "name": "东方卫视",
           "province": "东方",
-          "logo": "",
+          "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/东方卫视.png",
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_DONGFANG-HQ/G_DONGFANG-HQ.m3u8"
+            "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_DONGFANG-HQ/G_DONGFANG-HQ.m3u8",
+            "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8"
           ]
         },
         {
@@ -459,8 +460,7 @@
           "resolution": "1080p",
           "verified": true,
           "urls": [
-            "http://119.39.9.8:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0",
-            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANXI-HQ/G_SHANXI-HQ.m3u8"
+            "http://119.39.9.8:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0"
           ]
         },
         {
@@ -803,8 +803,8 @@
     "source_lists": 5,
     "cctv_channels": 17,
     "province_channels": 51,
-    "verified_channels": 59,
-    "total_urls": 94,
+    "verified_channels": 60,
+    "total_urls": 95,
     "removed_audio_sources": 27,
     "blacklist_blocked": 160,
     "untrusted_filtered": 434,
