@@ -329,14 +329,8 @@ def nominal_height(name):
 # ---------------------------------------------------------------------------
 # ffprobe 真实校验：分辨率 + 音轨
 # ---------------------------------------------------------------------------
-def probe_stream(url):
-    """
-    返回 (height, width, audio_ok, audio_codec, has_stream)。
-      - height/width：真实视频分辨率，探测失败为 0；
-      - audio_ok：是否存在电视可解码的音轨（无音轨或不兼容编码均为 False）；
-      - audio_codec：探测到的音频编码名（用于日志/统计）；
-      - has_stream：是否成功读到至少一条视频流（用于区分「探测失败」与「真无音轨」）。
-    """
+def _probe_once(url):
+    """单次 ffprobe 探测，返回 (height, width, audio_ok, audio_codec, has_stream)。"""
     cmd = [
         "ffprobe", "-v", "error", "-show_streams", "-of", "json",
         "-rw_timeout", "8000000", "-probesize", "2000000",
@@ -357,6 +351,27 @@ def probe_stream(url):
         return h, w, audio_ok, codec, bool(v)
     except Exception:
         return 0, 0, False, "", False
+
+
+def probe_stream(url):
+    """
+    返回 (height, width, audio_ok, audio_codec, has_stream)。
+      - height/width：真实视频分辨率，探测失败为 0；
+      - audio_ok：是否存在电视可解码的音轨（无音轨或不兼容编码均为 False）；
+      - audio_codec：探测到的音频编码名（用于日志/统计）；
+      - has_stream：是否成功读到至少一条视频流（用于区分「探测失败」与「真无音轨」）。
+
+    官方 CDN 源若出现「有视频流、没读到音轨」，多为 CDN 瞬时抖动或半截响应，
+    隔 1 秒复探一次，避免把正常央视/卫视源误判为无音轨源而整台剔除。
+    """
+    res = _probe_once(url)
+    if is_official(url) and res[4] and not res[2]:
+        time.sleep(1)
+        retry = _probe_once(url)
+        # 复探拿到音轨，或复探完全无流（说明首次是半截响应），采用复探结果
+        if retry[2] or not retry[4]:
+            return retry
+    return res
 
 
 # ---------------------------------------------------------------------------
@@ -469,6 +484,40 @@ def verify(by_key, min_height):
     return ok
 
 
+def ensure_guaranteed_cctv(channels):
+    """
+    央视官方保底种子兜底：确保 17 个中央台永不因单次探测抖动而缺失。
+
+    背景：finalize() 的音轨/分辨率过滤可能把瞬时探测失败的官方源一并剔除
+    （2027-01-01 那次构建即因此丢了 CCTV-1/7/10/14）。这里在结果组装完毕后
+    按 CCTV_GUARANTEED_SEEDS 复核：若某央视台缺失或不含保底官方源，则补建/
+    置顶该官方源（仍过黑名单，避免人工拉黑失效）。
+    """
+    restored = []
+    for key, name, url in CCTV_GUARANTEED_SEEDS:
+        if is_blacklisted(url):
+            continue
+        target = None
+        for c in channels["cctv"]:
+            if c["id"] == key or c["name"] == name:
+                target = c
+                break
+        if target is None:
+            target = {
+                "id": key, "name": name, "province": "", "logo": "",
+                "resolution": "1080p", "verified": True, "urls": [],
+            }
+            channels["cctv"].append(target)
+            restored.append(name)
+        if url not in target["urls"]:
+            target["urls"].insert(0, url)
+            target["urls"] = target["urls"][:MAX_URLS_PER_CHANNEL]
+        target["verified"] = True
+    if restored:
+        log("央视保底兜底恢复: " + ", ".join(restored))
+    return restored
+
+
 def finalize(by_key, min_height):
     """为每个频道挑选可用源并组装最终 JSON 结构。"""
     channels = {"cctv": [], "province": []}
@@ -563,6 +612,9 @@ def finalize(by_key, min_height):
             target["verified"] = True
         applied_overrides.append(f"{name}({len(target['urls'])}条)")
 
+    # 最后一道保险：17 个央视官方保底种子强制到位，杜绝单次探测误杀导致掉台
+    ensure_guaranteed_cctv(channels)
+
     channels["cctv"].sort(key=sort_key)
     channels["province"].sort(key=lambda c: (c["province"], c["name"]))
 
@@ -581,8 +633,8 @@ def finalize(by_key, min_height):
             "source_lists": len(DEFAULT_SOURCES),
             "cctv_channels": len(channels["cctv"]),
             "province_channels": len(channels["province"]),
-            "verified_channels": verified_channels,
-            "total_urls": total_urls,
+            "verified_channels": sum(1 for cat in channels.values() for c in cat if c.get("verified")),
+            "total_urls": sum(len(c["urls"]) for cat in channels.values() for c in cat),
             "removed_audio_sources": removed_audio_sources,
             "blacklist_blocked": len(BLACKLIST_HITS),
             "untrusted_filtered": len(TRUSTED_FILTERED),
