@@ -1,5 +1,5 @@
 {
-  "version": "2027-01-02T04:01:32Z",
+  "version": "2027-01-02T06:11:36Z",
   "generator": "TvLiveCloud-v6",
   "min_resolution": 720,
   "categories": [
@@ -56,6 +56,17 @@
           ]
         },
         {
+          "id": "CCTV4Europe",
+          "name": "CCTV4Europe",
+          "province": "",
+          "logo": "",
+          "resolution": "720p",
+          "verified": true,
+          "urls": [
+            "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/cctv_4/live.livx/playlist.m3u8"
+          ]
+        },
+        {
           "id": "CCTV5",
           "name": "CCTV-5",
           "province": "",
@@ -88,7 +99,8 @@
           "verified": true,
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8",
-            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8"
+            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8",
+            "http://116.77.33.98:44330/tsfile/live/0007_1.m3u8?key=txiptv&playlive=0&authid=0"
           ]
         },
         {
@@ -249,8 +261,7 @@
           "resolution": "720p",
           "verified": true,
           "urls": [
-            "http://stream.sun0769.com/dgrtv1/mp4tv1_1500.flv",
-            "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8"
+            "http://stream.sun0769.com/dgrtv1/mp4tv1_1500.flv"
           ]
         },
         {
@@ -365,6 +376,17 @@
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8",
             "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8"
+          ]
+        },
+        {
+          "id": "YichangSanxiaTravelLifeChannel",
+          "name": "宜昌·三峡旅游生活频道",
+          "province": "宜昌",
+          "logo": "https://www.tvchinese.net/uploads/tv/ycsxlysh.jpg",
+          "resolution": "1080p",
+          "verified": true,
+          "urls": [
+            "https://liveplay.ycrmt.cn/sxgd/lysh.m3u8"
           ]
         },
         {
@@ -546,8 +568,8 @@
           "verified": true,
           "urls": [
             "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HENAN-HQ/G_HENAN-HQ.m3u8",
-            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HENAN-HQ/G_HENAN-HQ.m3u8",
-            "http://tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=0df83c22724c7554f0adea15f3e981f1&wsTime=1798833800"
+            "http://tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=0df83c22724c7554f0adea15f3e981f1&wsTime=1798833800",
+            "https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HENAN-HQ/G_HENAN-HQ.m3u8"
           ]
         },
         {
@@ -726,11 +748,11 @@
   ],
   "stats": {
     "source_lists": 5,
-    "cctv_channels": 17,
-    "province_channels": 44,
-    "verified_channels": 52,
-    "total_urls": 91,
-    "removed_audio_sources": 6,
+    "cctv_channels": 18,
+    "province_channels": 45,
+    "verified_channels": 58,
+    "total_urls": 100,
+    "removed_audio_sources": 28,
     "blacklist_blocked": 183,
     "untrusted_filtered": 435,
     "trusted_policy": "only official CDN & signed ISP sources; ad-injecting aggregators blocked",
